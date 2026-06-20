@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NISM X-A · Prep Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1419; --panel:#171D26; --panel2:#1F2835; --line:#2A3340;
+    --ink:#E9EEF3; --muted:#90A0B0; --faint:#5E6B7A;
+    --accent:#54D6B4; --accent-dim:#2E7A66; --warm:#E3A85B; --danger:#E2725B;
+    --good:#54D6B4;
+    --disp:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* Top bar */
+  header.top{position:sticky;top:0;z-index:30;background:rgba(15,20,25,.88);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topin{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{font-family:var(--disp);font-weight:700;letter-spacing:-.02em;font-size:18px;white-space:nowrap}
+  .brand b{color:var(--accent)}
+  .brand small{display:block;font-size:10px;font-weight:500;color:var(--faint);letter-spacing:.16em;text-transform:uppercase;margin-top:1px}
+  nav.tabs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+  nav.tabs button{font-family:var(--body);font-size:13px;font-weight:500;color:var(--muted);
+    background:none;border:none;padding:8px 13px;border-radius:8px;cursor:pointer;transition:.15s}
+  nav.tabs button:hover{color:var(--ink);background:var(--panel)}
+  nav.tabs button.on{color:var(--bg);background:var(--accent);font-weight:600}
+
+  main{padding:30px 0 90px}
+  .view{display:none;animation:fade .35s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h1.page{font-family:var(--disp);font-weight:700;font-size:27px;letter-spacing:-.02em;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 24px}
+
+  /* Dashboard hero */
+  .hero{display:grid;grid-template-columns:300px 1fr;gap:22px;margin-bottom:26px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .gauge-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .gauge{position:relative;width:200px;height:200px}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .gnum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .gnum b{font-family:var(--mono);font-size:42px;font-weight:600;letter-spacing:-.02em}
+  .gauge .gnum span{font-size:11px;color:var(--faint);letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
+  .gauge-card p.cap{margin:16px 0 0;font-size:12.5px;color:var(--muted);max-width:240px}
+
+  .count-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:16px 18px}
+  .stat .k{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .stat .k.warm{color:var(--warm)} .stat .k.acc{color:var(--accent)}
+  .stat .l{font-size:11px;color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-top:7px}
+
+  .mlist{display:flex;flex-direction:column;gap:9px}
+  .mrow{display:flex;align-items:center;gap:14px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:13px 16px;cursor:pointer;transition:.15s;text-align:left;width:100%;font-family:inherit;color:inherit}
+  .mrow:hover{border-color:var(--accent-dim);transform:translateX(3px)}
+  .mrow .mno{font-family:var(--mono);font-size:12px;color:var(--faint);width:24px}
+  .mrow .mname{flex:1;font-weight:600;font-size:14.5px}
+  .mrow .mname small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .mrow .mmarks{font-family:var(--mono);font-size:11px;color:var(--warm);white-space:nowrap}
+  .bar{height:6px;background:var(--panel);border-radius:99px;overflow:hidden;width:110px;flex-shrink:0}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+  @media(max-width:620px){.bar{display:none}}
+  .pct{font-family:var(--mono);font-size:12px;color:var(--muted);width:38px;text-align:right}
+
+  .lead{font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--faint);
+    text-transform:uppercase;margin:30px 0 13px;display:flex;align-items:center;gap:10px}
+  .lead:before{content:"";width:18px;height:1px;background:var(--accent)}
+
+  /* Study plan */
+  .planweek{margin-bottom:20px}
+  .wkhdr{font-family:var(--disp);font-weight:600;font-size:13px;color:var(--warm);margin:0 0 10px;letter-spacing:.02em}
+  .day{display:flex;gap:14px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);margin-bottom:8px;align-items:flex-start}
+  .day.done{opacity:.55;background:var(--panel2)}
+  .day .chk{flex-shrink:0;width:22px;height:22px;border:1.5px solid var(--faint);border-radius:7px;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:.15s}
+  .day .chk:hover{border-color:var(--accent)}
+  .day.done .chk{background:var(--accent);border-color:var(--accent)}
+  .day .chk svg{opacity:0} .day.done .chk svg{opacity:1}
+  .day .dmeta{flex:1}
+  .day .dtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .day .dno{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600}
+  .day .ddate{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .day .dtag{font-size:10px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+    padding:2px 8px;border-radius:99px;margin-left:auto}
+  .day .dtask{font-size:14px;margin-top:4px}
+  .day .dtask b{font-weight:600}
+  .day.done .dtask{text-decoration:line-through;text-decoration-color:var(--faint)}
+
+  /* Module detail / notes */
+  .backbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-family:inherit;
+    font-size:13px;padding:7px 13px;border-radius:9px;cursor:pointer;margin-bottom:18px}
+  .backbtn:hover{color:var(--ink)}
+  .notes{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px}
+  .notes h3{font-family:var(--disp);font-size:16px;font-weight:600;margin:22px 0 8px;color:var(--accent)}
+  .notes h3:first-child{margin-top:0}
+  .notes p{font-size:14px;color:#cfd8e0;margin:0 0 10px}
+  .notes ul{margin:0 0 12px;padding-left:18px}
+  .notes li{font-size:13.5px;color:#cfd8e0;margin-bottom:6px}
+  .notes b{color:var(--ink)}
+  .notes .keyfact{background:var(--panel2);border-left:3px solid var(--warm);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 12px;font-size:13px}
+
+  /* Practice / quiz */
+  .quizbar{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .qprog{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .qscore{font-family:var(--mono);font-size:13px;margin-left:auto;display:flex;gap:14px}
+  .qscore .ok{color:var(--good)} .qscore .no{color:var(--danger)}
+  .qcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 28px}
+  .qtag{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+  .qtext{font-size:16px;font-weight:500;margin-bottom:20px;line-height:1.45}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px;cursor:pointer;transition:.13s;font-size:14px;text-align:left;width:100%;
+    font-family:inherit;color:var(--ink)}
+  .opt:hover:not(.locked){border-color:var(--faint)}
+  .opt .lt{font-family:var(--mono);font-weight:600;color:var(--faint);flex-shrink:0}
+  .opt.sel{border-color:var(--accent)}
+  .opt.correct{border-color:var(--good);background:rgba(84,214,180,.10)}
+  .opt.correct .lt{color:var(--good)}
+  .opt.wrong{border-color:var(--danger);background:rgba(226,114,91,.10)}
+  .opt.wrong .lt{color:var(--danger)}
+  .opt.locked{cursor:default}
+  .expl{margin-top:18px;padding:15px 17px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;font-size:13.5px;color:#cfd8e0;display:none}
+  .expl.show{display:block}
+  .expl b{color:var(--accent)}
+  .qnav{display:flex;gap:10px;margin-top:20px}
+  .btn{font-family:var(--body);font-weight:600;font-size:14px;padding:11px 20px;border-radius:10px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--faint)}
+  .btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:none}
+
+  .mocktop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 16px}
+  .mockclock{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--warm)}
+  .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-bottom:18px}
+  @media(max-width:620px){.palette{grid-template-columns:repeat(10,1fr)}}
+  .pcell{font-family:var(--mono);font-size:12px;height:34px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);cursor:pointer;transition:.12s}
+  .pcell:hover{border-color:var(--faint)}
+  .pcell.ans{background:var(--accent-dim);color:var(--ink);border-color:var(--accent-dim)}
+  .pcell.mark{border-color:var(--warm);color:var(--warm)}
+  .pcell.cur{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink)}
+  .caselet{background:var(--panel2);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+    padding:13px 16px;margin-bottom:16px;font-size:13.5px;color:#cfd8e0;line-height:1.55}
+
+  .welcome{max-width:760px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+  .wtitle{font-family:var(--disp);font-weight:700;font-size:40px;line-height:1.08;letter-spacing:-.025em;margin:0 0 18px}
+  @media(max-width:620px){.wtitle{font-size:30px}}
+  .wtitle em{font-style:normal;color:var(--accent)}
+  .wlead{font-size:17px;line-height:1.55;color:#d6dde4;margin:0 0 14px}
+  .wlead b{color:var(--ink)}
+  .creds{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 26px}
+  .cred{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 18px;flex:1;min-width:150px}
+  .cred .cv{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--warm)}
+  .cred .cl{font-size:12px;color:var(--muted);margin-top:4px}
+  .wbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:0 0 26px}
+  .wbox h3{font-family:var(--disp);font-size:14px;font-weight:600;color:var(--accent);margin:0 0 12px;letter-spacing:.02em}
+  .wsteps{display:flex;flex-direction:column;gap:11px}
+  .wstep{display:flex;gap:13px;align-items:flex-start}
+  .wstep .wn{font-family:var(--mono);font-size:12px;color:var(--bg);background:var(--accent);min-width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:600;margin-top:1px}
+  .wstep div{font-size:14px;color:#d6dde4}
+  .wstep b{color:var(--ink)}
+  .wcta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .btn.big{font-size:15px;padding:14px 26px}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+  .empty .big{font-family:var(--disp);font-size:18px;color:var(--ink);margin-bottom:8px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--faint)}
+  .pill.soon{color:var(--warm);border-color:var(--accent-dim)}
+
+  .result{text-align:center;padding:30px}
+  .result .rnum{font-family:var(--mono);font-size:54px;font-weight:600}
+  .result .pass{color:var(--good)} .result .fail{color:var(--danger)}
+  .resetbtn{font-size:11px;color:var(--faint);background:none;border:none;cursor:pointer;text-decoration:underline;margin-top:8px}
+
+  footer{border-top:1px solid var(--line);padding:22px 0;color:var(--faint);font-size:12px;text-align:center}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <div class="brand">NISM <b>X-A</b> · Prep Studio<small>Investment Adviser · Level 1</small></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="view" id="v-welcome"></section>
+  <section class="view" id="v-dash"></section>
+  <section class="view" id="v-plan"></section>
+  <section class="view" id="v-modules"></section>
+  <section class="view" id="v-mocks"></section>
+  <section class="view" id="v-resources"></section>
+</main>
+
+<footer class="wrap">
+  Original practice content aligned to the official NISM-Series-X-A syllabus (6 modules · 150 marks · 60% to pass · 25% negative marking).
+  Always cross-check figures against the current NISM workbook edition. Progress saves automatically on this device.
+</footer>
+
+<script>
+/* ============================================================
+   EXAM META + STUDY PLAN
+============================================================ */
+const EXAM_DATE = new Date(2026,6,20);      // 20 Jul 2026
+const PLAN_START = new Date(2026,5,21);      // 21 Jun 2026
+
+const MODULES = [
+  {id:'m1', no:1, name:'Personal Financial Planning', marks:37,
+   chapters:'Financial planning process · Time value of money · Cash flow & budgeting · Debt & loans'},
+  {id:'m2', no:2, name:'Indian Financial Markets', marks:10,
+   chapters:'Financial system · Securities market segments'},
+  {id:'m3', no:3, name:'Investment Products', marks:30,
+   chapters:'Investments · Stocks · Fixed income · Derivatives'},
+  {id:'m4', no:4, name:'Investment Through Managed Portfolio', marks:23,
+   chapters:'Mutual funds · Portfolio managers · AIFs'},
+  {id:'m5', no:5, name:'Portfolio Construction & Evaluation', marks:20,
+   chapters:'Modern portfolio theory · Construction · Performance measurement'},
+  {id:'m6', no:6, name:'Operations, Regulation & Ethics', marks:30,
+   chapters:'Operations · Key regulations · Ethics · Grievance redress'},
+];
+
+// Each plan day: [moduleTag, task]
+const PLAN = [
+  ['M1','Module 1 notes + Time Value of Money. Clear ~25 questions (TVM, CAGR, real return, effective rate).'],
+  ['M1','Finish Module 1 — cash flow, budgeting, debt & loans. Re-do every wrong answer. (37 marks — the anchor.)'],
+  ['M2','Module 2 (Indian Financial Markets) — full notes + all 50 questions. Keep it tight: only 10 marks.'],
+  ['M3','Module 3 notes — investments, equity/stocks, fixed income & yields. Clear ~30 questions.'],
+  ['M3','Module 3 — derivatives (futures, options, payoffs). Finish all 50. (30 marks.)'],
+  ['M4','Module 4 — mutual funds: NAV, plans, categories, expense ratio, SIP/STP/SWP. ~30 questions.'],
+  ['M4','Module 4 — PMS (₹50L min) and AIFs (₹1cr min, 3 categories). Finish all 50. (23 marks.)'],
+  ['M5','Module 5 (Portfolio Construction & Evaluation) — risk, beta, CAPM, Sharpe/Treynor. All 50. (20 marks.)'],
+  ['M6','Module 6 notes — operations + key regulations (SEBI IA Regulations 2013). ~30 questions.'],
+  ['M6','Module 6 — ethics + grievance redress (SCORES, SAT, ombudsman). Finish all 50. (30 marks.)'],
+  ['MOCK','Mock Test 1 — full 3-hour, negative marking. Review every wrong answer in depth.'],
+  ['MOCK','Mock Tests 2 & 3. Log your two weakest modules from the results.'],
+  ['MOCK','Mock Test 4 + targeted revision of weak modules. Drill negative-marking discipline.'],
+  ['MOCK','Mock Test 5 (light) + final skim of all 6 module notes. Book / sit the exam when ready.'],
+];
+
+/* ============================================================
+   QUESTION BANK
+   q = [text, [opts], answerIndex, explanation, chapterTag]
+============================================================ */
+const BANK = {
+m1:[
+["Financial planning is best described as:",
+["A one-time exercise of picking the best investment","An ongoing process of meeting life goals through proper management of finances","Only tax-saving at the end of the year","Buying insurance for the family"],1,
+"Financial planning is a continuous, goal-driven process covering cash flow, protection, investments, tax and estate — not a one-off product purchase.","Intro to PFP"],
+
+["What is the first step in the financial planning process?",
+["Implementing the plan","Establishing and defining the client–adviser relationship","Monitoring the plan","Recommending products"],1,
+"The standard six-step process begins by establishing and defining the relationship and scope of engagement, before data gathering or recommendations.","Intro to PFP"],
+
+["In SMART financial goals, the 'M' stands for:",
+["Marketable","Measurable","Maximised","Mandatory"],1,
+"SMART = Specific, Measurable, Achievable, Realistic/Relevant, Time-bound. Measurable means the goal has a clear rupee figure.","Intro to PFP"],
+
+["A fee-only investment adviser is compensated:",
+["Through commissions from product manufacturers","Only by fees paid by the client","By brokerage on every trade","Through a share of the client's profits only"],1,
+"A fee-only adviser earns solely from client fees and accepts no product commissions — reducing conflicts of interest. SEBI IA Regulations separate advice from distribution.","Intro to PFP"],
+
+["An investment adviser's fiduciary duty means the adviser must:",
+["Maximise the firm's revenue","Act in the best interest of the client","Recommend only in-house products","Guarantee returns"],1,
+"A fiduciary is legally and ethically bound to put the client's interest ahead of their own.","Intro to PFP"],
+
+["The accumulation stage of the financial life cycle typically corresponds to:",
+["Retirement years","Early-to-middle career, when income exceeds basic needs","Childhood","Only the final year before retirement"],1,
+"During accumulation, earning capacity is high and surpluses are channelled into wealth-building assets.","Intro to PFP"],
+
+["A net worth statement shows:",
+["Income earned during a year","Assets minus liabilities at a point in time","Expenses over a month","Future goal corpus"],1,
+"Net worth = total assets − total liabilities, measured at a specific date. It is a snapshot, unlike a cash-flow statement which covers a period.","Intro to PFP"],
+
+["Risk profiling of a client assesses:",
+["Only the client's age","Both risk tolerance (willingness) and risk capacity (ability)","Only past returns","The adviser's own risk appetite"],1,
+"Sound profiling combines psychological willingness to take risk with the financial ability to absorb losses.","Intro to PFP"],
+
+["Human Life Value (HLV) is primarily used to estimate:",
+["The value of a house","The economic value of a person's future earnings, to size life cover","A company's market cap","Annual tax liability"],1,
+"HLV capitalises future income to determine an appropriate life-insurance need.","Intro to PFP"],
+
+["Contingency planning in personal finance mainly deals with:",
+["Long-term retirement corpus","Unexpected events such as job loss, illness or emergencies","Choosing equity funds","Estate distribution"],1,
+"Contingency planning ensures liquidity and protection are in place for unforeseen shocks, typically via an emergency fund and insurance.","Intro to PFP"],
+
+["The financial planning process is best described as:",
+["A fixed plan that never changes","Iterative — reviewed and revised periodically as circumstances change","Completed once the plan is written","Relevant only at retirement"],1,
+"Plans must be monitored and updated for changes in goals, income, markets and life events.","Intro to PFP"],
+
+["A goal characteristic essential for planning is that it should be:",
+["Vague and flexible","Quantified and time-bound","Set only by the adviser","Identical for all clients"],1,
+"Each goal needs a target amount and a target date so the required savings and return can be computed.","Intro to PFP"],
+
+["The time value of money concept states that:",
+["A rupee today is worth the same as a rupee next year","A rupee today is worth more than a rupee in the future","Future money is always worth more","Money has no time value if inflation is zero"],1,
+"Money available now can be invested to earn returns, so it is worth more than the same amount received later.","Time Value of Money"],
+
+["Compounding refers to:",
+["Earning interest only on the original principal","Earning returns on both principal and previously earned returns","Reducing the principal over time","Paying tax on returns"],1,
+"Under compounding, accumulated returns themselves earn further returns, accelerating growth over time.","Time Value of Money"],
+
+["The future value of ₹1,00,000 invested at 10% p.a. compounded annually for 3 years is:",
+["₹1,30,000","₹1,33,100","₹1,21,000","₹1,10,000"],1,
+"FV = 1,00,000 × (1.10)³ = 1,00,000 × 1.331 = ₹1,33,100. Compounding beats the simple-interest figure of ₹1,30,000.","Time Value of Money"],
+
+["Using the Rule of 72, money invested at 8% p.a. roughly doubles in:",
+["6 years","9 years","12 years","18 years"],1,
+"Rule of 72: years to double ≈ 72 ÷ rate = 72 ÷ 8 = 9 years.","Time Value of Money"],
+
+["Using the Rule of 72, at what rate does money double in about 12 years?",
+["4%","6%","8%","12%"],1,
+"72 ÷ rate = 12 ⇒ rate = 72 ÷ 12 = 6%.","Time Value of Money"],
+
+["Present value is calculated by:",
+["Compounding a current sum forward","Discounting a future cash flow back to today","Adding inflation to a future value","Multiplying by the tax rate"],1,
+"PV reverses compounding: future cash flows are discounted at an appropriate rate to find their worth today.","Time Value of Money"],
+
+["If nominal return is 12% and inflation is 6%, the real rate of return is approximately:",
+["6.00%","5.66%","18.00%","2.00%"],1,
+"Real return = (1.12 ÷ 1.06) − 1 = 5.66%. Simply subtracting (12−6=6%) is an approximation that overstates it.","Time Value of Money"],
+
+["The effective annual rate of 12% nominal compounded monthly is approximately:",
+["12.00%","12.68%","13.20%","11.40%"],1,
+"EAR = (1 + 0.12/12)¹² − 1 = (1.01)¹² − 1 ≈ 12.68%. More frequent compounding raises the effective rate.","Time Value of Money"],
+
+["An annuity is:",
+["A single lump-sum payment","A series of equal cash flows at regular intervals","An equity share","A type of insurance claim"],1,
+"Annuities are level periodic payments — e.g., SIPs or pension payouts — over a defined period.","Time Value of Money"],
+
+["The CAGR of an investment that grows from ₹1,00,000 to ₹1,33,100 over 3 years is:",
+["11.0%","10.0%","33.1%","9.0%"],1,
+"CAGR = (1,33,100/1,00,000)^(1/3) − 1 = (1.331)^(1/3) − 1 = 10%.","Time Value of Money"],
+
+["Holding everything else constant, a higher discount rate will:",
+["Increase the present value","Decrease the present value","Leave present value unchanged","Increase the future value"],1,
+"A higher discount rate shrinks the present value of future cash flows.","Time Value of Money"],
+
+["Compared with an ordinary annuity, an annuity-due has:",
+["Lower present value","Higher present value, as payments occur at the start of each period","The same present value","No present value"],1,
+"Annuity-due payments arrive one period earlier, so each is discounted less, giving a higher PV.","Time Value of Money"],
+
+["Inflation primarily affects an investor by:",
+["Increasing the purchasing power of money over time","Eroding the purchasing power of money over time","Having no effect on returns","Raising the nominal value of goals only"],1,
+"Rising prices reduce what a given sum can buy, which is why goals must be inflated and real returns matter.","Time Value of Money"],
+
+["The biggest driver of wealth from compounding is:",
+["A very high one-year return","A long time horizon / starting early","Frequent withdrawals","Avoiding all risk"],1,
+"Time is the most powerful variable in compounding; starting early matters more than chasing a marginally higher rate.","Time Value of Money"],
+
+["To accumulate a fixed target corpus, a higher expected rate of return means the investor needs to:",
+["Invest a larger amount each month","Invest a smaller amount each month","Invest for a longer period always","Stop investing"],1,
+"A higher assumed return does more of the heavy lifting, lowering the periodic contribution required.","Time Value of Money"],
+
+["Nominal return differs from real return in that nominal return:",
+["Is adjusted for inflation","Is not adjusted for inflation","Is always lower","Ignores the principal"],1,
+"Nominal return is the stated/headline figure; real return subtracts the effect of inflation.","Time Value of Money"],
+
+["A budget primarily helps an individual to:",
+["Avoid paying any tax","Track income against expenses and direct surpluses toward goals","Eliminate the need for insurance","Time the stock market"],1,
+"Budgeting maps inflows and outflows so surpluses can be planned and allocated to financial goals.","Cash Flow & Budgeting"],
+
+["The savings ratio is calculated as:",
+["Expenses ÷ income","Savings ÷ income","Assets ÷ liabilities","Income ÷ savings"],1,
+"Savings ratio = savings ÷ income; a higher ratio means greater capacity to fund goals.","Cash Flow & Budgeting"],
+
+["A commonly recommended size for an emergency (contingency) fund is:",
+["1 week of expenses","3 to 6 months of expenses","5 years of income","One month of income only"],1,
+"An emergency fund of roughly 3–6 months of essential expenses cushions income shocks.","Cash Flow & Budgeting"],
+
+["An emergency fund should ideally be held in:",
+["Illiquid real estate","Liquid, low-risk instruments such as savings accounts or liquid funds","Mid-cap equity only","Long-tenure locked deposits"],1,
+"Contingency money must be readily accessible without capital loss, so liquidity and safety trump returns.","Cash Flow & Budgeting"],
+
+["A cash flow statement tracks:",
+["Assets and liabilities at a point in time","Inflows and outflows over a period","Only investment returns","The client's risk profile"],1,
+"It records income and expenses over a period, unlike the net worth statement which is a point-in-time snapshot.","Cash Flow & Budgeting"],
+
+["A high expenses-to-income ratio generally indicates:",
+["Strong savings capacity","Low savings capacity and potential financial stress","High net worth","Excellent liquidity"],1,
+"If most income is consumed by expenses, little remains to save or invest, signalling stress.","Cash Flow & Budgeting"],
+
+["Liquidity of an asset refers to:",
+["Its total return","The ease of converting it to cash without significant loss","Its tax efficiency","Its credit rating"],1,
+"A liquid asset can be turned into cash quickly and at little cost — important for emergencies.","Cash Flow & Budgeting"],
+
+["'Lifestyle inflation' describes:",
+["Prices rising in the economy","Expenses rising in step with income, reducing the savings rate","Falling interest rates","A rise in asset prices"],1,
+"As income grows, discretionary spending often grows with it, quietly shrinking the surplus available to save.","Cash Flow & Budgeting"],
+
+["The 'pay yourself first' principle means:",
+["Spend on wants before saving","Set aside savings/investments before discretionary spending","Repay all loans before saving anything","Pay the adviser's fee first"],1,
+"Automating savings before spending ensures goals are funded rather than left to whatever is left over.","Cash Flow & Budgeting"],
+
+["Net worth increases most reliably when:",
+["Liabilities grow faster than assets","Assets grow (via savings and appreciation) faster than liabilities","Income equals expenses","All surplus is spent"],1,
+"Consistent saving plus asset appreciation, while keeping debt in check, builds net worth over time.","Cash Flow & Budgeting"],
+
+["A financial surplus is best defined as:",
+["Total assets","Income minus expenses in a period","Total liabilities","The emergency fund"],1,
+"Surplus = income − expenses; it is the amount available to invest toward goals.","Cash Flow & Budgeting"],
+
+["An Equated Monthly Instalment (EMI) is made up of:",
+["Only principal","Only interest","Both principal and interest","Principal plus a fixed fee"],2,
+"Each EMI repays part of the principal and part of the interest on the outstanding balance.","Debt & Loans"],
+
+["In the early EMIs of a typical loan, the larger component is:",
+["Principal","Interest","Processing fee","Insurance"],1,
+"Early in the schedule the outstanding balance is high, so interest dominates; the principal share rises over time.","Debt & Loans"],
+
+["The loan-to-value (LTV) ratio is:",
+["Loan amount ÷ value of the asset","Value of asset ÷ income","Interest ÷ principal","EMI ÷ income"],0,
+"LTV = loan ÷ asset value; lenders cap it to retain a safety margin (e.g., a borrower funds the rest as down payment).","Debt & Loans"],
+
+["A higher credit score generally results in:",
+["Higher interest rates","Better loan terms such as lower interest and easier approval","Loan rejection","No effect on borrowing"],1,
+"A strong score signals lower default risk, so lenders offer better pricing and approval odds.","Debt & Loans"],
+
+["The debt-to-income (DTI) ratio measures:",
+["Total assets relative to debt","Debt obligations relative to income","Savings relative to expenses","Net worth relative to income"],1,
+"DTI compares periodic debt servicing to income; a high DTI signals limited capacity for further borrowing.","Debt & Loans"],
+
+["Which is generally considered 'good debt'?",
+["High-interest credit card revolving balance","A home loan or education loan that builds an asset or earning capacity","A personal loan for a vacation","Borrowing to gamble"],1,
+"Debt that funds an appreciating asset or boosts future income is considered productive ('good') debt.","Debt & Loans"],
+
+["Prepaying part of a loan principal will:",
+["Increase total interest paid","Reduce the outstanding principal and total interest","Have no effect","Increase the interest rate"],1,
+"Lowering the outstanding principal reduces the interest charged on the remaining balance.","Debt & Loans"],
+
+["A revolving credit card balance carried month to month is typically:",
+["Low-cost debt","High-interest debt that can become a debt trap if unpaid","Interest-free indefinitely","Good debt"],1,
+"Unpaid card balances attract high interest, making this one of the costliest forms of consumer debt.","Debt & Loans"],
+
+["For a floating-rate loan, when the benchmark rate rises, typically:",
+["Nothing changes","The EMI or the tenure increases","The principal is waived","Interest stops accruing"],1,
+"Floating-rate loans reprice with the benchmark; lenders adjust either the EMI amount or the loan tenure.","Debt & Loans"],
+
+["For a fixed target and fixed return, choosing a longer loan tenure results in:",
+["A higher EMI and lower total interest","A lower EMI but higher total interest paid","A lower EMI and lower total interest","No change in interest"],1,
+"Stretching repayment reduces each instalment but means interest accrues over more periods, raising the total cost.","Debt & Loans"],
+
+["Refinancing a loan is most worthwhile when:",
+["The new rate is higher","A meaningfully lower interest rate is available and switching costs are justified","The tenure is already over","The credit score has fallen sharply"],1,
+"Refinancing makes sense when interest savings clearly exceed processing/foreclosure charges.","Debt & Loans"],
+
+["A key danger of excessive leverage (borrowing) for an individual is:",
+["It always increases net worth","Fixed repayment obligations can strain cash flow if income falls","It eliminates risk","It improves liquidity"],1,
+"Debt creates non-negotiable outflows; if income drops, servicing it can force asset sales or default.","Debt & Loans"],
+],
+m2:[
+["The primary function of financial markets is to:",["Set interest rates for banks","Channel savings from those with surplus funds to those who need funds","Print currency","Collect taxes"],1,"Markets route savings from surplus units (savers) to deficit units (borrowers/issuers), enabling capital formation.","Financial System"],
+["In the primary market:",["Existing securities are traded between investors","New securities are issued and capital is raised by the issuer","Only government bonds trade","Brokers settle trades"],1,"The primary market is where fresh securities are issued (e.g., an IPO) and the issuer actually raises money.","Financial System"],
+["The secondary market mainly provides:",["New capital to companies","Liquidity and price discovery for existing securities","Tax benefits","Dividends"],1,"It lets investors buy/sell already-issued securities, providing liquidity and continuous price discovery.","Financial System"],
+["The regulator of the securities market in India is:",["RBI","SEBI","IRDAI","PFRDA"],1,"SEBI regulates and develops the securities market and protects investors.","Regulators"],
+["The regulator of banking and the money market (and G-secs) is:",["SEBI","RBI","IRDAI","AMFI"],1,"The Reserve Bank of India oversees banks, the money market and government securities.","Regulators"],
+["Insurance in India is regulated by:",["SEBI","IRDAI","PFRDA","RBI"],1,"The Insurance Regulatory and Development Authority of India regulates insurers.","Regulators"],
+["Pension funds (NPS) are regulated by:",["SEBI","IRDAI","PFRDA","RBI"],2,"The Pension Fund Regulatory and Development Authority regulates the pension sector.","Regulators"],
+["The money market deals in instruments with maturity of:",["Over 10 years","Up to one year","Exactly 5 years","Over 1 year"],1,"The money market is for short-term instruments maturing within a year.","Market Segments"],
+["Treasury Bills are:",["Long-term corporate bonds","Short-term instruments issued by the government at a discount","Equity shares","Bank fixed deposits"],1,"T-bills are short-term sovereign instruments (up to 1 year) issued at a discount to face value.","Market Segments"],
+["Commercial Paper (CP) is:",["A long-term government bond","An unsecured short-term instrument issued by corporates","A bank deposit","An equity share"],1,"CP is an unsecured, short-term money-market instrument issued by creditworthy corporates.","Market Segments"],
+["A Certificate of Deposit (CD) is issued by:",["Stockbrokers","Banks and certain financial institutions","SEBI","Mutual funds"],1,"CDs are short-term negotiable instruments issued by banks and select FIs.","Market Segments"],
+["The call money market involves:",["Long-term equity","Very short-term (often overnight) interbank borrowing and lending","Real estate","IPOs"],1,"Call money is ultra short-term funding between banks, typically overnight.","Market Segments"],
+["A demat account holds securities in:",["Physical certificate form","Electronic (dematerialised) form","Cash","Foreign currency"],1,"Demat accounts hold securities electronically with a depository.","Depository System"],
+["The two depositories in India are:",["NSE and BSE","NSDL and CDSL","SEBI and RBI","NSDL and AMFI"],1,"NSDL and CDSL hold securities in electronic form for investors.","Depository System"],
+["Dematerialisation is the process of:",["Selling shares","Converting physical certificates into electronic form","Issuing new shares","Paying dividends"],1,"It converts paper securities into electronic holdings in a demat account.","Depository System"],
+["A Depository Participant (DP) acts as:",["The regulator","An agent between the investor and the depository","A stock exchange","A credit rating agency"],1,"A DP is the intermediary through whom investors access depository services.","Depository System"],
+["The benchmark index of the BSE is the:",["Nifty 50","Sensex","Bank Nifty","Dow Jones"],1,"The S&P BSE Sensex tracks 30 large BSE-listed stocks; the NSE benchmark is the Nifty 50.","Exchanges & Indices"],
+["Market capitalisation of a company equals:",["Share price multiplied by number of outstanding shares","Net profit divided by shares","Book value of assets","Total dividends paid"],0,"Market cap = price per share × number of outstanding shares.","Exchanges & Indices"],
+["An Initial Public Offer (IPO) is:",["A bonus issue","A company's first sale of shares to the public","A rights issue","Trading among existing investors"],1,"An IPO is the first issue of shares by a company to the public in the primary market.","Primary Issuance"],
+["A Further Public Offer (FPO) is made by:",["An unlisted company","An already-listed company raising additional capital","A mutual fund","The government only"],1,"An FPO is a subsequent public issue by a company that is already listed.","Primary Issuance"],
+["A rights issue offers shares to:",["The general public","Existing shareholders in proportion to their holdings","Foreign investors only","Employees only"],1,"Rights issues give existing shareholders the first right to buy new shares pro-rata.","Primary Issuance"],
+["A bonus issue gives shareholders:",["Cash dividends","Additional free shares from the company's reserves","A discount on future purchases","Voting rights only"],1,"Bonus shares are issued free from reserves; the share price adjusts down accordingly.","Primary Issuance"],
+["A Qualified Institutional Placement (QIP) is an issue to:",["Retail investors","Qualified Institutional Buyers","Promoters only","The government"],1,"QIP allows listed companies to raise capital quickly from QIBs.","Primary Issuance"],
+["An Offer for Sale (OFS) involves:",["Issuing fresh shares","Existing shareholders (e.g., promoters) selling their shares","A bonus issue","A bond issue"],1,"In an OFS, existing holders sell shares; no new capital goes to the company.","Primary Issuance"],
+["The role of a clearing corporation is to:",["Set share prices","Guarantee settlement of trades by acting as the central counterparty","Issue IPOs","Rate bonds"],1,"It novates trades and guarantees settlement, reducing counterparty risk.","Clearing & Settlement"],
+["The standard settlement cycle for equities in India is:",["T+5","T+1","T+10","T+30"],1,"Indian equity markets settle on a T+1 basis; an optional same-day T+0 cycle also exists for select stocks.","Clearing & Settlement"],
+["FPI stands for:",["Foreign Public Issue","Foreign Portfolio Investor","Fixed Price Issue","Forward Price Index"],1,"Foreign Portfolio Investors are overseas investors in Indian securities.","Participants"],
+["DIIs (Domestic Institutional Investors) include:",["Only retail investors","Mutual funds, insurers and banks","Foreign hedge funds","The RBI only"],1,"DIIs are domestic institutions such as mutual funds, insurance companies and banks.","Participants"],
+["SEBI's primary objective is to:",["Maximise government revenue","Protect investors and develop and regulate the securities market","Fix stock prices","Run the stock exchanges"],1,"SEBI's mandate is investor protection and the orderly development and regulation of the market.","Regulators"],
+["A stockbroker's main role is to:",["Rate companies","Execute buy and sell orders for clients on an exchange","Issue currency","Audit companies"],1,"Brokers are intermediaries who execute client trades on recognised exchanges.","Participants"],
+["A merchant banker primarily:",["Lends to retail customers","Manages public issues, underwriting and related advisory","Sets interest rates","Settles trades"],1,"Merchant bankers manage IPOs/issues, underwriting and advisory work.","Participants"],
+["Underwriting an issue means:",["Rating the issue","Agreeing to subscribe to any unsubscribed portion of the issue","Selling the issue to retail only","Auditing the issue"],1,"An underwriter commits to buy shares left unsold, assuring the issuer of funds.","Primary Issuance"],
+["The securities market segments include equity, debt, and:",["Only insurance","Derivatives, currency and commodity","Bank deposits","Real estate only"],1,"Beyond equity and debt, the market has derivatives, currency and commodity segments.","Market Segments"],
+["A bond is best described as a:",["Share of ownership","Debt instrument representing a loan to the issuer","Derivative","Bank account"],1,"A bond is a debt security; the holder is a lender, not an owner.","Market Segments"],
+["Investor grievances against listed companies and intermediaries can be filed on:",["SCORES","NSDL","NEFT","UPI"],0,"SCORES is SEBI's online complaints redressal platform.","Investor Protection"],
+["Equity shareholders are:",["Lenders to the company","Owners of the company with a residual claim","Guaranteed fixed returns","Creditors"],1,"Shareholders own the company and have the last (residual) claim on profits and assets.","Market Segments"],
+["Book building in an IPO is:",["A fixed price method","A price-discovery process using a price band and investor bids","A bonus issue","A bond auction"],1,"Book building discovers the issue price from demand across a price band.","Primary Issuance"],
+["The face value (par value) of a share is its:",["Market price","Nominal or stated value","Book value","Dividend"],1,"Face value is the nominal value assigned to a share, distinct from its market price.","Market Segments"],
+["ASBA in IPO applications means:",["Funds are debited immediately","The application amount is blocked in the bank account until allotment","No bank account is needed","Shares are guaranteed"],1,"Application Supported by Blocked Amount blocks funds, debiting only on allotment.","Primary Issuance"],
+["The wholesale debt market mainly trades:",["Penny stocks","Government securities and large debt instruments","Equity derivatives","Retail mutual funds"],1,"The WDM segment handles G-secs and high-value debt instruments, largely institutional.","Market Segments"],
+["NSDL and CDSL primarily:",["Execute trades","Hold securities in electronic form","Rate bonds","Set monetary policy"],1,"They are depositories that maintain securities in dematerialised form.","Depository System"],
+["An ISIN is:",["A broker code","A unique identifier for a security","A tax number","An exchange name"],1,"The International Securities Identification Number uniquely identifies a security.","Depository System"],
+["Anchor investors in an IPO are:",["Retail investors","Institutional investors who subscribe before the issue opens, subject to a lock-in","Promoters","Employees"],1,"Anchor investors commit ahead of the public issue and face a lock-in, lending credibility.","Primary Issuance"],
+["Listing of a security means it is:",["Delisted","Admitted for trading on a stock exchange","Converted to debt","Bought back"],1,"Listing admits a security to trading on a recognised exchange.","Exchanges & Indices"],
+["A Registrar and Transfer Agent (RTA) primarily:",["Sets prices","Maintains investor records and processes corporate actions","Underwrites issues","Regulates the market"],1,"RTAs maintain holder records and handle dividends, allotments and other corporate actions.","Participants"],
+["A stock market index is used to:",["Guarantee returns","Represent and track the performance of a market or segment","Set the repo rate","Issue shares"],1,"An index is a basket that tracks overall market or segment performance.","Exchanges & Indices"],
+["Private placement is an issue of securities to:",["The general public","A select group of investors rather than the public","Only the government","Only foreign investors"],1,"Private placement targets a limited number of identified investors, not the public.","Primary Issuance"],
+["Mutual funds, in the markets, act as:",["Regulators","Institutional investors that pool retail money","Stock exchanges","Depositories"],1,"MFs pool investor money and invest as large institutional participants.","Participants"],
+["Price discovery refers to:",["Fixing prices by the regulator","The market process by which buyers and sellers determine a security's price","Guaranteeing returns","Setting face value"],1,"Continuous trading lets supply and demand establish the prevailing price.","Financial System"],
+["The capital market deals with funds of:",["Only overnight maturity","Medium to long term (equity and debt)","Only foreign currency","Only commodities"],1,"The capital market handles longer-term financing through equity and debt instruments.","Market Segments"]
+],
+m3:[
+["Investment generally differs from speculation by its:",["Shorter time horizon","Longer horizon and basis in fundamentals rather than short-term price bets","Higher leverage","Lack of any risk"],1,"Investing focuses on longer-term value and fundamentals; speculation chases short-term price moves.","Investment Basics"],
+["The risk-return relationship implies that:",["Higher returns come with lower risk","Higher expected returns generally require accepting higher risk","Risk and return are unrelated","Returns are guaranteed"],1,"To target higher expected returns, an investor must usually take on more risk.","Investment Basics"],
+["Liquidity of an investment refers to:",["Its total return","How easily it can be converted to cash without significant loss","Its credit rating","Its tax status"],1,"A liquid asset can be sold quickly near its fair value.","Investment Basics"],
+["Equity shares represent:",["A loan to the company","Ownership in the company","A fixed-income security","A derivative"],1,"Equity holders are part-owners with a residual claim on profits and assets.","Equity"],
+["Equity shareholders have a:",["First claim on assets","Residual claim, paid after creditors and preference holders","Guaranteed dividend","Fixed coupon"],1,"Equity ranks last in the payment hierarchy, after debt and preference shares.","Equity"],
+["Preference shares typically carry:",["A residual claim and full voting rights","A fixed dividend and priority over equity, usually without voting rights","No dividend","A maturity of one day"],1,"Preference shares get a fixed dividend and rank ahead of equity, generally without voting rights.","Equity"],
+["Earnings Per Share (EPS) is calculated as:",["Market price divided by earnings","Net profit attributable to equity divided by number of equity shares","Dividend divided by price","Book value divided by shares"],1,"EPS = net profit for equity holders ÷ number of equity shares.","Equity"],
+["The Price-to-Earnings (P/E) ratio is:",["EPS divided by price","Market price per share divided by EPS","Dividend divided by price","Price divided by book value"],1,"P/E = market price ÷ EPS; it shows what investors pay per rupee of earnings.","Equity"],
+["A high P/E ratio often signals:",["Guaranteed losses","High growth expectations or possible overvaluation","Low risk always","A bond"],1,"A high P/E reflects optimism about growth, but can also mean the stock is expensive.","Equity"],
+["Dividend yield equals:",["EPS divided by price","Dividend per share divided by market price","Price divided by dividend","Coupon divided by face value"],1,"Dividend yield = dividend per share ÷ market price.","Equity"],
+["Book value per share equals:",["Market cap divided by profit","Net worth (shareholders' equity) divided by number of shares","Price minus EPS","Coupon times face value"],1,"Book value per share = total equity ÷ number of shares.","Equity"],
+["The Price-to-Book (P/B) ratio is:",["EPS divided by price","Market price divided by book value per share","Dividend divided by price","Beta times return"],1,"P/B = market price ÷ book value per share.","Equity"],
+["Companies are classified by market capitalisation into:",["Equity and debt","Large-cap, mid-cap and small-cap","Open and close-ended","Primary and secondary"],1,"By size, listed companies are grouped as large-, mid- and small-cap.","Equity"],
+["Value investing focuses on:",["Stocks with the highest P/E","Undervalued stocks trading below their intrinsic worth","Only new IPOs","Derivatives"],1,"Value investors seek stocks priced below intrinsic value (often low P/E, P/B).","Equity"],
+["Growth investing targets companies with:",["Falling earnings","High expected earnings growth","No earnings","Only dividends"],1,"Growth investors prioritise above-average earnings growth potential.","Equity"],
+["A bonus issue results in:",["A cash payout to investors","More shares with the price adjusting down, total value unchanged","Fewer shares","A higher face value"],1,"Bonus shares increase the count and lower the price proportionately; wealth is unchanged.","Equity"],
+["A stock split:",["Increases face value","Reduces face value and increases the number of shares, leaving total value unchanged","Pays a dividend","Reduces shares"],1,"A split lowers face value and multiplies shares, with no change in total market value.","Equity"],
+["Dividends are:",["A guaranteed payment","A distribution of profits to shareholders that is not guaranteed","Interest on a bond","Repayment of capital"],1,"Dividends depend on profits and board decisions; they are not assured.","Equity"],
+["A bond's coupon is the:",["Maturity value","Periodic interest paid, based on the face value","Market price","Yield to maturity"],1,"The coupon is the periodic interest the issuer pays on the bond's face value.","Fixed Income"],
+["The face value of a bond is the:",["Market price","Principal amount repaid at maturity","Annual coupon","Current yield"],1,"Face (par) value is the principal returned to the holder at maturity.","Fixed Income"],
+["Yield to Maturity (YTM) is:",["The coupon rate","The total return if the bond is held to maturity","The face value","The current price"],1,"YTM is the discount rate equating the bond's price to its future cash flows if held to maturity.","Fixed Income"],
+["Current yield equals:",["YTM minus coupon","Annual coupon divided by current market price","Face value divided by price","Coupon divided by face value"],1,"Current yield = annual coupon ÷ current market price.","Fixed Income"],
+["Bond prices and yields are:",["Directly related","Inversely related","Unrelated","Always equal"],1,"When market yields rise, existing bond prices fall, and vice versa.","Fixed Income"],
+["A 1,000 face-value bond with an 8% coupon trading at 800 has a current yield of:",["8%","10%","6.4%","12.5%"],1,"Current yield = 80 ÷ 800 = 10%.","Fixed Income"],
+["Duration measures a bond's:",["Credit rating","Price sensitivity to interest-rate changes","Coupon rate","Face value"],1,"Higher duration means greater price movement for a given change in rates.","Fixed Income"],
+["A bond with higher duration has:",["Lower interest-rate risk","Greater interest-rate (price) risk","No risk","Higher credit rating"],1,"Longer duration amplifies price swings when rates move.","Fixed Income"],
+["A credit rating measures an issuer's:",["Profitability","Creditworthiness / likelihood of default","Market share","Dividend policy"],1,"Ratings assess the issuer's ability to meet debt obligations.","Fixed Income"],
+["A AAA rating indicates:",["Highest default risk","Highest safety and lowest default risk","Junk status","No rating"],1,"AAA is the top rating, signalling the lowest credit risk.","Fixed Income"],
+["Interest-rate risk in bonds means:",["Coupons stop","Bond prices fall when market interest rates rise","Default by the issuer","Loss of liquidity"],1,"Rising market rates reduce the market value of existing fixed-coupon bonds.","Fixed Income"],
+["Reinvestment risk is the risk that:",["The issuer defaults","Coupons are reinvested at lower prevailing rates","The bond cannot be sold","Inflation rises"],1,"Falling rates mean coupons get reinvested at lower returns than expected.","Fixed Income"],
+["Credit (default) risk is the risk that:",["Rates rise","The issuer fails to pay interest or principal","The bond is illiquid","Inflation falls"],1,"Default risk is the chance the issuer cannot meet its obligations.","Fixed Income"],
+["Government securities (G-secs) carry:",["High default risk","Negligible default risk as they are sovereign","No interest-rate risk","No liquidity"],1,"Sovereign backing makes G-secs effectively free of default risk (though not of rate risk).","Fixed Income"],
+["A debenture is:",["An equity share","A debt instrument issued by a company","A derivative","A bank deposit"],1,"Debentures are debt instruments issued by companies to borrow from investors.","Fixed Income"],
+["A zero-coupon bond is:",["Issued at a discount with no periodic coupon, redeemed at face value","A perpetual bond","An equity share","A floating-rate note"],0,"It pays no coupon; the return comes from the gap between discounted issue price and face value.","Fixed Income"],
+["A derivative derives its value from:",["Its issuer's profits","An underlying asset","The coupon rate","The face value"],1,"A derivative's value depends on an underlying such as a stock, index or commodity.","Derivatives"],
+["A forward contract is:",["Exchange-traded and standardised","A customised, over-the-counter agreement to buy/sell at a future date and price","An equity share","A mutual fund"],1,"Forwards are private OTC contracts, customised and not exchange-traded.","Derivatives"],
+["A futures contract is:",["A customised OTC deal","A standardised, exchange-traded forward","A bond","A dividend"],1,"Futures are standardised forwards traded and settled through an exchange.","Derivatives"],
+["A call option gives the buyer the:",["Obligation to sell","Right, but not obligation, to buy the underlying at the strike price","Right to receive dividends","Obligation to buy"],1,"A call buyer may buy the underlying at the strike but is not obliged to.","Derivatives"],
+["A put option gives the buyer the:",["Right to buy","Right, but not obligation, to sell the underlying at the strike price","Obligation to sell","Coupon income"],1,"A put buyer may sell the underlying at the strike price.","Derivatives"],
+["The buyer of an option pays a:",["Coupon","Premium","Dividend","Margin only"],1,"The option buyer pays a premium to the seller for the right conveyed.","Derivatives"],
+["The maximum loss for an option buyer is:",["Unlimited","Limited to the premium paid","The strike price","The underlying's value"],1,"An option buyer can lose at most the premium paid.","Derivatives"],
+["Going long in a security means:",["Selling it short","Buying it, expecting the price to rise","Lending it","Hedging only"],1,"A long position profits when the price rises.","Derivatives"],
+["Going short means:",["Buying and holding","Selling, expecting the price to fall","Holding cash","Receiving dividends"],1,"A short position profits when the price falls.","Derivatives"],
+["Hedging with derivatives aims to:",["Maximise leverage","Reduce or offset the risk of an existing position","Guarantee profit","Increase exposure"],1,"Hedging uses derivatives to offset potential losses on an existing exposure.","Derivatives"],
+["Arbitrage is:",["A high-risk bet","Profiting from price differences with little or no risk","A type of dividend","A long-term investment"],1,"Arbitrage exploits price discrepancies for near risk-free gains.","Derivatives"],
+["A call option is in-the-money when:",["Spot price is below the strike","Spot price is above the strike price","Spot equals strike","The premium is zero"],1,"A call is ITM when the underlying trades above the strike.","Derivatives"],
+["The intrinsic value of a call option equals:",["Premium minus time value","The greater of (spot minus strike) or zero","Strike minus spot","The premium always"],1,"Intrinsic value of a call = max(spot − strike, 0).","Derivatives"],
+["An option's premium is made up of:",["Coupon plus face value","Intrinsic value plus time value","Beta plus alpha","Strike plus spot"],1,"Premium = intrinsic value + time value.","Derivatives"],
+["Margin in futures trading is:",["A guaranteed profit","Collateral to cover potential losses, marked to market","A dividend","The premium"],1,"Margin is collateral; positions are marked to market and margins topped up as needed.","Derivatives"],
+["Using derivatives purely to profit from expected price moves is:",["Hedging","Speculation, carrying high risk due to leverage","Arbitrage","Diversification"],1,"Speculation takes directional bets; leverage magnifies both gains and losses.","Derivatives"]
+],
+m4:[
+["The Net Asset Value (NAV) of a mutual fund is:",["Total assets only","(Assets minus liabilities) divided by units outstanding","Units times face value","The expense ratio"],1,"NAV = (fund assets − liabilities) ÷ number of units outstanding.","Mutual Funds"],
+["An open-ended mutual fund:",["Has a fixed maturity and lists on an exchange","Continuously offers and redeems units at NAV with no fixed maturity","Cannot be redeemed","Trades only at an IPO"],1,"Open-ended schemes allow ongoing purchase/redemption at NAV.","Mutual Funds"],
+["A close-ended mutual fund:",["Has no maturity","Has a fixed maturity, with units traded on an exchange after the NFO","Is redeemed daily at NAV","Is a bank deposit"],1,"Close-ended funds have a fixed tenure; liquidity is via exchange trading.","Mutual Funds"],
+["An equity fund invests primarily in:",["Bonds","Stocks","Bank deposits","Gold only"],1,"Equity funds invest mainly in shares.","Mutual Funds"],
+["A debt fund invests primarily in:",["Equities","Fixed income securities","Real estate","Commodities"],1,"Debt funds invest in bonds and other fixed-income instruments.","Mutual Funds"],
+["A hybrid fund invests in:",["Only equity","A mix of equity and debt","Only gold","Only G-secs"],1,"Hybrid funds blend equity and debt in varying proportions.","Mutual Funds"],
+["A liquid fund invests in:",["Long-term equity","Very short-term money-market instruments","Real estate","Mid-cap stocks"],1,"Liquid funds hold short-maturity instruments for low risk and high liquidity.","Mutual Funds"],
+["An index fund:",["Actively picks stocks","Passively tracks a chosen index","Guarantees returns","Invests only in bonds"],1,"Index funds replicate an index rather than trying to beat it.","Mutual Funds"],
+["An ETF (Exchange Traded Fund):",["Cannot be traded intraday","Trades on an exchange like a stock and is usually passive","Has no NAV","Is a fixed deposit"],1,"ETFs trade on exchanges throughout the day and typically track an index.","Mutual Funds"],
+["A Fund of Funds (FoF) invests in:",["Direct equities","Other mutual fund schemes","Bank deposits","Commodities only"],1,"An FoF holds units of other funds rather than securities directly.","Mutual Funds"],
+["Compared with a regular plan, a direct plan has:",["A higher expense ratio","A lower expense ratio because there is no distributor commission","No NAV","A guaranteed return"],1,"Direct plans skip distributor commission, lowering costs and raising net returns.","Mutual Funds"],
+["In the growth option of a fund:",["Income is paid out periodically","Returns are reinvested, with no payout, reflected in a higher NAV","The NAV stays fixed","Units are redeemed automatically"],1,"Growth option compounds returns within the scheme; gains show up as a higher NAV.","Mutual Funds"],
+["The expense ratio of a fund:",["Increases returns","Is the annual cost of running the fund, reducing investor returns","Is paid by SEBI","Applies only at exit"],1,"It is the recurring cost charged to the scheme, which lowers net returns.","Mutual Funds"],
+["The expense ratio is generally:",["Unlimited","Capped by SEBI on a slab basis that decreases as the fund's assets grow","Fixed at 5%","The same for all funds"],1,"SEBI caps expense ratios using AUM-based slabs; larger funds face lower caps.","Mutual Funds"],
+["An exit load is:",["A charge on purchase","A charge on redemption within a specified period","A dividend","A tax"],1,"Exit load discourages early redemption and is charged when units are sold within a set window.","Mutual Funds"],
+["A Systematic Investment Plan (SIP) involves:",["A one-time lump sum","Investing a fixed amount at regular intervals","Withdrawing periodically","Switching funds daily"],1,"SIPs invest fixed sums regularly, enabling rupee-cost averaging.","Mutual Funds"],
+["A Systematic Transfer Plan (STP) moves money:",["Out of the market","From one scheme to another at regular intervals","Into a bank deposit","To the distributor"],1,"STP transfers a set amount periodically from one scheme to another.","Mutual Funds"],
+["A Systematic Withdrawal Plan (SWP) lets an investor:",["Invest more each month","Withdraw a fixed amount at regular intervals","Switch AMCs","Avoid all tax"],1,"SWP provides regular cash flows by redeeming units periodically.","Mutual Funds"],
+["ELSS funds carry a lock-in period of:",["1 year","3 years","5 years","No lock-in"],1,"Equity Linked Savings Schemes have a 3-year lock-in and offer tax benefits.","Mutual Funds"],
+["The three-tier structure of a mutual fund consists of:",["Broker, exchange, depository","Sponsor, trustee and Asset Management Company","SEBI, RBI, IRDAI","Investor, agent, bank"],1,"A mutual fund is set up as a trust with a sponsor, trustees and an AMC.","Mutual Funds"],
+["The trustee of a mutual fund:",["Manages investments day to day","Holds assets in trust and oversees the AMC to protect investors","Sells units","Sets NAV"],1,"Trustees safeguard investor interests and supervise the AMC.","Mutual Funds"],
+["The Asset Management Company (AMC):",["Regulates the fund","Manages the scheme's investments","Holds units in demat","Rates the fund"],1,"The AMC makes and executes the fund's investment decisions.","Mutual Funds"],
+["AMFI is:",["The market regulator","The industry body of mutual funds in India","A depository","A stock exchange"],1,"The Association of Mutual Funds in India is the industry self-regulatory body.","Mutual Funds"],
+["An NFO (New Fund Offer) is:",["A bonus issue","The initial subscription offer when a scheme is launched","An exit option","A dividend"],1,"An NFO is the period during which a new scheme first offers units.","Mutual Funds"],
+["A key benefit of mutual funds for small investors is:",["Guaranteed returns","Diversification and professional management at low ticket sizes","No costs","Assured capital protection"],1,"Pooling allows diversification and professional management even for small amounts.","Mutual Funds"],
+["The NAV of an open-ended fund is typically declared:",["Every minute","At the end of each business day","Once a year","Only at maturity"],1,"Open-ended funds compute and publish NAV at the end of each business day.","Mutual Funds"],
+["Rupee-cost averaging through an SIP means:",["Buying only at market peaks","Buying more units when prices are low and fewer when high","Timing the market","Avoiding equity"],1,"Fixed periodic investing buys more units when prices fall, averaging the cost.","Mutual Funds"],
+["A regular plan's higher expense ratio reflects:",["Higher returns","Distributor commission embedded in the plan","A guarantee","Lower risk"],1,"Regular plans include distributor commission, which raises their expense ratio.","Mutual Funds"],
+["The SEBI-mandated minimum investment in PMS is:",["5 lakh","50 lakh","1 crore","25 lakh"],1,"Portfolio Management Services require a minimum of 50 lakh.","PMS"],
+["In PMS, the investor's funds are:",["Pooled with other clients","Held in the investor's own segregated account","Held by SEBI","Invested only in one stock"],1,"Unlike mutual funds, PMS holdings are kept in the client's individual demat account.","PMS"],
+["In discretionary PMS, the portfolio manager:",["Needs client approval for each trade","Makes investment decisions without per-trade client approval","Only advises","Cannot trade"],1,"Discretionary PMS lets the manager act independently within the mandate.","PMS"],
+["In non-discretionary PMS, the manager:",["Decides everything alone","Advises and executes as per the client's instructions","Cannot execute trades","Guarantees returns"],1,"Non-discretionary PMS leaves final decisions with the client.","PMS"],
+["A PMS provider:",["May guarantee returns","Cannot assure or guarantee returns","Must double the capital","Is unregulated"],1,"SEBI prohibits portfolio managers from promising assured returns.","PMS"],
+["PMS is most suitable for:",["Small retail investors","High-net-worth individuals, given the 50 lakh threshold","Students","Only NRIs"],1,"The 50 lakh minimum makes PMS a product for HNIs.","PMS"],
+["The minimum investment (commitment) in an AIF is:",["10 lakh","50 lakh","1 crore","5 crore"],2,"AIFs require a minimum commitment of 1 crore (25 lakh for employees/directors of the AIF or manager).","AIF"],
+["AIFs are classified into:",["Two categories","Three categories","Five categories","No categories"],1,"SEBI classifies AIFs into Category I, II and III.","AIF"],
+["Category I AIFs invest in:",["Hedge fund strategies","Start-ups, SMEs, infrastructure and social ventures (e.g., VC and angel funds)","Listed large-caps only","Bank deposits"],1,"Category I funds back economically/socially desirable sectors and get certain incentives.","AIF"],
+["Category II AIFs include:",["Hedge funds","Private equity funds and debt funds that do not use significant leverage","Angel funds","Money-market funds"],1,"Category II covers PE and debt funds not falling in Category I or III.","AIF"],
+["Category III AIFs:",["Only invest in start-ups","Employ diverse or complex strategies and may use leverage (e.g., hedge funds)","Cannot use derivatives","Are risk-free"],1,"Category III funds use complex strategies and may employ leverage.","AIF"],
+["The maximum number of investors in an AIF scheme (other than angel funds) is:",["50","200","1,000","Unlimited"],2,"An AIF scheme can have at most 1,000 investors (angel funds have a separate limit).","AIF"],
+["A close-ended AIF scheme has a minimum tenure of:",["1 year","3 years","10 years","No minimum"],1,"Close-ended AIF schemes must run for at least 3 years.","AIF"],
+["Category III AIFs are taxed:",["With full pass-through to investors","At the fund level","Only on redemption","Not at all"],1,"Category III AIFs do not get pass-through status; income is taxed at the fund level.","AIF"],
+["An AIF is best described as a:",["Publicly listed company","Privately pooled investment vehicle","Bank","Stock exchange"],1,"AIFs are privately pooled vehicles for sophisticated investors.","AIF"],
+["Mutual funds in India are regulated under:",["The Companies Act only","SEBI (Mutual Funds) Regulations","RBI Act","IRDAI rules"],1,"Mutual funds operate under SEBI's Mutual Funds Regulations.","Mutual Funds"],
+["Compared with PMS, a mutual fund:",["Requires a higher minimum","Pools investors' money into units with a much lower entry size","Has no NAV","Cannot be redeemed"],1,"MFs pool money and issue units, with far smaller minimums than PMS.","Mutual Funds"],
+["The expense ratio of an index fund is generally:",["Higher than an active fund","Lower than an actively managed fund","Always zero","Fixed by the investor"],1,"Passive index funds cost less to run than active funds, so they carry lower expense ratios.","Mutual Funds"],
+["A solution-oriented mutual fund is typically:",["A liquid fund","A retirement or children's fund with a lock-in","An ETF","A G-sec fund"],1,"Solution-oriented schemes target specific goals (retirement, children) and carry a lock-in.","Mutual Funds"],
+["A Total Return Index (TRI) used as a fund benchmark:",["Ignores dividends","Includes dividends, giving a fairer performance comparison","Includes only large-caps","Is the same as price index"],1,"TRI reinvests dividends, so it is the fairer yardstick for fund performance.","Mutual Funds"],
+["Under the IDCW (dividend) option, a payout:",["Is paid by SEBI","Comes out of the scheme's NAV, which falls by the amount paid","Increases the NAV","Is guaranteed"],1,"IDCW distributions are paid from the scheme's assets, reducing NAV accordingly.","Mutual Funds"],
+["The main cost-related reason to prefer a direct plan is:",["Higher distributor support","No distributor commission, improving long-term net returns","Guaranteed outperformance","Lower risk"],1,"Direct plans avoid commission, so their lower costs compound into better net returns.","Mutual Funds"]
+],
+m5:[
+["The expected return of a portfolio is:",["The highest asset return","The weighted average of the expected returns of its assets","The lowest asset return","Always the risk-free rate"],1,"Portfolio return is the weighted average of component returns, by portfolio weights.","Risk & Return"],
+["The total risk of an investment is measured by its:",["Beta","Standard deviation of returns","P/E ratio","Coupon"],1,"Standard deviation captures total variability (risk) of returns.","Risk & Return"],
+["Variance is:",["The square root of beta","The square of the standard deviation","Equal to the mean","The risk-free rate"],1,"Variance = standard deviation squared; both measure dispersion of returns.","Risk & Return"],
+["Systematic risk is:",["Company-specific risk","Market-wide risk that cannot be diversified away","Eliminated by holding many stocks","Always zero"],1,"Systematic (market) risk affects all assets and cannot be diversified away.","Risk & Return"],
+["Unsystematic risk is:",["Market risk","Company- or sector-specific risk that can be diversified away","Interest-rate risk","Inflation risk"],1,"Unsystematic risk is specific to a firm/sector and can be reduced by diversification.","Risk & Return"],
+["Diversification primarily reduces:",["Systematic risk","Unsystematic risk","All risk to zero","Expected return"],1,"Spreading investments cuts company-specific (unsystematic) risk, not market risk.","Diversification"],
+["The benefit of diversification is greatest when assets have:",["Perfect positive correlation","Low or negative correlation","A correlation of exactly +1","Identical returns"],1,"Combining assets that do not move together reduces overall portfolio risk most.","Diversification"],
+["A correlation of +1 between two assets means:",["No relationship","They move perfectly together, giving no diversification benefit","They move oppositely","They are risk-free"],1,"Perfectly positively correlated assets offer no risk-reduction benefit.","Diversification"],
+["Beta measures:",["Total risk","Systematic risk relative to the market","Unsystematic risk","Liquidity"],1,"Beta gauges how sensitive an asset is to overall market movements.","Risk & Return"],
+["The beta of the overall market is:",["0","1","Negative","Infinite"],1,"By definition, the market portfolio has a beta of 1.","Risk & Return"],
+["A stock with a beta of 1.5 tends to:",["Move half as much as the market","Move about 1.5 times the market, i.e., more volatile","Be risk-free","Move opposite to the market"],1,"Beta 1.5 implies roughly 1.5x the market's moves, so higher volatility.","Risk & Return"],
+["A stock with a beta below 1 is:",["More volatile than the market","Less volatile than the market (defensive)","Risk-free","Negatively correlated always"],1,"A beta under 1 means the stock is less sensitive to market moves (defensive).","Risk & Return"],
+["Under CAPM, the required return equals:",["Rf + beta x (Rm - Rf)","Rm - Rf","Rf only","Beta x Rm"],0,"CAPM: required return = Rf + β(Rm − Rf).","CAPM"],
+["With Rf=6%, beta=1.2 and Rm=12%, the CAPM required return is:",["12.0%","13.2%","18.0%","7.2%"],1,"6 + 1.2 × (12 − 6) = 6 + 7.2 = 13.2%.","CAPM"],
+["The market risk premium equals:",["Rf","Rm - Rf","Beta x Rf","Rm + Rf"],1,"Market risk premium = expected market return − risk-free rate.","CAPM"],
+["The efficient frontier represents portfolios that offer:",["The lowest return for each risk","The highest return for each level of risk","Zero risk","Guaranteed returns"],1,"The efficient frontier is the set of portfolios maximising return for each risk level.","Portfolio Theory"],
+["An optimal portfolio for an investor offers the:",["Highest possible return regardless of risk","Best risk-adjusted return for that investor's risk profile","Lowest return","Highest beta"],1,"The optimal choice balances return and risk according to the investor's preferences.","Portfolio Theory"],
+["Asset allocation refers to:",["Picking individual stocks","Dividing the portfolio across asset classes","Timing single trades","Choosing a broker"],1,"Asset allocation distributes capital across classes such as equity, debt and cash.","Asset Allocation"],
+["Strategic asset allocation is:",["A short-term trade","A long-term target mix based on goals and risk profile","Daily rebalancing","A speculative bet"],1,"Strategic allocation sets the long-run target weights aligned to objectives.","Asset Allocation"],
+["Tactical asset allocation involves:",["Never changing weights","Short-term deviations from the target mix to exploit market views","Only buying bonds","Closing the portfolio"],1,"Tactical shifts temporarily over/underweight assets to capture opportunities.","Asset Allocation"],
+["Rebalancing a portfolio means:",["Adding only new money","Restoring the portfolio to its target allocation","Selling everything","Doubling the equity"],1,"Rebalancing trims and tops up holdings to bring weights back to target.","Asset Allocation"],
+["Rebalancing tends to make an investor:",["Buy more of the winners","Sell outperformers and buy underperformers (buy low, sell high)","Hold cash only","Stop investing"],1,"Disciplined rebalancing naturally trims winners and adds to laggards.","Asset Allocation"],
+["An Investment Policy Statement (IPS) documents the:",["Daily NAV","Objectives, constraints and strategy for the portfolio","Broker's commission","Tax returns"],1,"The IPS records goals, constraints, risk profile and the agreed strategy.","Portfolio Process"],
+["The Sharpe ratio is calculated as:",["(Return - Rf) / standard deviation","(Return - Rf) / beta","Return / beta","Beta / standard deviation"],0,"Sharpe ratio = (portfolio return − Rf) ÷ standard deviation.","Performance"],
+["The Sharpe ratio uses which measure of risk in the denominator?",["Beta","Total risk (standard deviation)","Variance of the market","Tracking error"],1,"Sharpe divides excess return by total risk (standard deviation).","Performance"],
+["The Treynor ratio is calculated as:",["(Return - Rf) / standard deviation","(Return - Rf) / beta","Return / Rf","Alpha / beta"],1,"Treynor ratio = (portfolio return − Rf) ÷ beta.","Performance"],
+["The Treynor ratio uses which measure of risk?",["Total risk","Systematic risk (beta)","Liquidity","Credit risk"],1,"Treynor uses systematic risk (beta) in the denominator.","Performance"],
+["Jensen's alpha is:",["The total return","The portfolio's actual return minus its CAPM-expected return","The standard deviation","The beta"],1,"Alpha measures return earned over and above what CAPM predicts for the risk taken.","Performance"],
+["A positive alpha indicates:",["Underperformance","Outperformance versus the risk-adjusted benchmark","Zero risk","A high expense ratio"],1,"Positive alpha means the portfolio beat its risk-adjusted expected return.","Performance"],
+["With Rp=14%, Rf=6% and standard deviation=10%, the Sharpe ratio is:",["0.6","0.8","1.4","2.0"],1,"(14 − 6) ÷ 10 = 0.8.","Performance"],
+["With Rp=14%, Rf=6% and beta=1.6, the Treynor ratio is:",["8","5","2.5","14"],1,"(14 − 6) ÷ 1.6 = 5.","Performance"],
+["A higher Sharpe ratio indicates:",["Worse risk-adjusted return","Better risk-adjusted return","Higher total risk","Lower return"],1,"A higher Sharpe means more excess return per unit of total risk.","Performance"],
+["Active management aims to:",["Track an index","Beat a benchmark by generating alpha","Avoid all equity","Match the risk-free rate"],1,"Active managers try to outperform a benchmark through selection and timing.","Active vs Passive"],
+["Passive management aims to:",["Beat the market","Track a benchmark or index closely","Use maximum leverage","Pick individual winners"],1,"Passive strategies replicate an index rather than trying to beat it.","Active vs Passive"],
+["Tracking error measures the:",["Fund's total return","Deviation of a fund's returns from its benchmark","Beta of the market","Expense ratio"],1,"Tracking error quantifies how closely a fund follows its benchmark.","Active vs Passive"],
+["A benchmark is used to:",["Guarantee returns","Evaluate a portfolio's relative performance","Set the risk-free rate","Issue units"],1,"Benchmarks provide a reference for judging performance.","Performance"],
+["Risk-adjusted return refers to:",["Return ignoring risk","Return earned per unit of risk taken","The highest possible return","The risk-free rate only"],1,"It evaluates returns in the context of the risk taken to achieve them.","Performance"],
+["Time-weighted return is most useful for:",["Measuring the investor's own cash-flow timing","Measuring manager performance by removing the effect of cash-flow timing","Computing tax","Setting NAV"],1,"Time-weighted return isolates manager skill from the timing of investor cash flows.","Performance"],
+["Money-weighted return (IRR) reflects:",["Only the manager's skill","The investor's actual experience, including the timing of cash flows","The benchmark return","The risk-free rate"],1,"Money-weighted return captures the impact of when cash was added or withdrawn.","Performance"],
+["The risk-free asset has a standard deviation of:",["1","Zero","Equal to the market","Infinite"],1,"A truly risk-free asset has zero return variability (and a beta of 0).","CAPM"],
+["Adding a low-correlation asset to a portfolio generally:",["Increases overall risk","Reduces overall portfolio risk","Has no effect","Eliminates return"],1,"Low-correlation assets dampen combined volatility, lowering portfolio risk.","Diversification"],
+["The Capital Market Line (CML) combines:",["Two risky assets","The risk-free asset with the market portfolio","Only bonds","Only equities"],1,"The CML plots portfolios mixing the risk-free asset and the market portfolio.","CAPM"],
+["Standard deviation is the most relevant risk measure when a portfolio is:",["Fully diversified","Not fully diversified, so total risk matters","Risk-free","All cash"],1,"For an undiversified portfolio, total risk (standard deviation) is the right gauge.","Performance"],
+["Beta is the most relevant risk measure when evaluating a:",["Single stock in isolation","Well-diversified portfolio where only systematic risk remains","Bank deposit","Risk-free asset"],1,"In a diversified portfolio, unsystematic risk is gone, so beta (systematic risk) matters.","Performance"],
+["A defensive (low-beta) stock is preferred when an investor expects:",["A strong bull market","Market declines or higher volatility","Rising interest rates only","Higher dividends"],1,"Low-beta stocks fall less in downturns, offering relative protection.","Risk & Return"],
+["Concentration risk arises from:",["Holding many uncorrelated assets","Too much exposure to a single asset or sector","Holding the risk-free asset","Diversifying widely"],1,"Concentrating in one position or sector raises the impact of that holding's moves.","Diversification"],
+["A practical limit on how often to rebalance is set by:",["SEBI rules only","The trade-off against transaction costs and taxes","The risk-free rate","The NAV"],1,"Frequent rebalancing improves discipline but adds costs and taxes, so a balance is struck.","Asset Allocation"],
+["The main goal of portfolio construction is to:",["Maximise turnover","Optimise return for the investor's acceptable level of risk","Minimise the number of assets","Avoid all equity"],1,"Construction seeks the best return for the risk the investor is willing to bear.","Portfolio Process"],
+["Correlation between two assets always lies between:",["0 and 1","-1 and +1","-100 and +100","1 and 10"],1,"Correlation coefficients range from −1 (opposite) to +1 (identical) movement.","Diversification"],
+["The key difference between the Sharpe and Treynor ratios is that:",["They are identical","Sharpe uses total risk (standard deviation) while Treynor uses systematic risk (beta)","Treynor ignores returns","Sharpe ignores the risk-free rate"],1,"Sharpe measures excess return per unit of total risk; Treynor per unit of systematic risk.","Performance"]
+],
+m6:[
+["Before giving any advice, an investment adviser must first complete the client's:",["Tax return","KYC (Know Your Client)","Will","Loan application"],1,"KYC is mandatory before onboarding and advising a client.","Operations"],
+["Risk profiling of a client must be carried out:",["After selling the product","Before recommending products, to assess suitability","Only once in a lifetime","Only for HNIs"],1,"Risk profiling precedes advice so recommendations can be matched to the client's risk appetite and capacity.","Operations"],
+["Suitability requires that advice:",["Maximises the adviser's fees","Matches the client's risk profile, goals and circumstances","Is the same for all clients","Always recommends equity"],1,"Suitable advice fits the individual client's situation and objectives.","Operations"],
+["An investment adviser may execute trades for a client:",["Freely at any time","Only with the client's explicit consent for each trade","Without any consent","Only in derivatives"],1,"IAs cannot trade on a client's behalf without explicit, per-trade consent.","Operations"],
+["An advisory agreement with the client is:",["Optional","Mandatory before providing advisory services","Needed only for NRIs","Replaced by a verbal promise"],1,"A written advisory agreement (with key terms) is required before advice is given.","Operations"],
+["Investment advisers are required to maintain records for:",["No fixed period","A specified period (e.g., five years)","One month","Only the current day"],1,"IAs must retain records of advice, KYC, risk profiling and agreements for the specified period.","Operations"],
+["An investment adviser must undergo a compliance audit:",["Never","Periodically (annually)","Only on complaint","Once at registration"],1,"An annual compliance audit checks adherence to the IA regulations.","Operations"],
+["The two fee modes available to an investment adviser are:",["Commission and brokerage","Assets-under-advice (AUA) mode and fixed-fee mode","Profit-sharing and lump sum","Only hourly"],1,"IAs may charge either as a percentage of assets under advice or a fixed fee, within SEBI caps.","Operations"],
+["Under the AUA fee mode, the fee is charged as:",["A flat amount per trade","A percentage of assets under advice, subject to a SEBI cap","A share of profits","Commission from the manufacturer"],1,"AUA-mode fees are a capped percentage of the assets the IA advises on.","Operations"],
+["An investment adviser must NOT:",["Charge a fee","Assure or guarantee returns to clients","Maintain records","Do risk profiling"],1,"Guaranteeing returns is prohibited; markets cannot be assured.","Ethics"],
+["Conflicts of interest must be:",["Hidden from clients","Disclosed to clients","Ignored","Charged extra for"],1,"Material conflicts of interest must be disclosed transparently.","Ethics"],
+["Segregation of advisory and distribution activities is required to:",["Increase fees","Avoid conflicts of interest","Reduce paperwork","Bypass SEBI"],1,"Separating advice from distribution prevents the adviser's commissions from biasing advice.","Operations"],
+["The principal officer of a non-individual investment adviser is responsible for:",["Only marketing","Overall compliance and functioning of the entity","Setting market prices","Auditing clients"],1,"The principal officer bears responsibility for the firm's compliance.","Operations"],
+["Investment advisers in India are regulated under the:",["Companies Act","SEBI (Investment Advisers) Regulations, 2013","RBI Act","Insurance Act"],1,"The SEBI (Investment Advisers) Regulations, 2013 govern IAs.","Key Regulations"],
+["To act as an investment adviser, a person must:",["Only have a degree","Register with SEBI","Join a stock exchange","Get a banking licence"],1,"Registration with SEBI is mandatory to provide investment advice for consideration.","Key Regulations"],
+["An investment adviser must hold the relevant:",["Trading licence only","NISM certification","Insurance licence","Import-export code"],1,"IAs must hold the prescribed NISM certification(s).","Key Regulations"],
+["NISM certification for an investment adviser must be:",["Held forever without renewal","Renewed before it expires (it has a limited validity)","Renewed daily","Taken only once with no validity"],1,"The certification has a limited validity and must be renewed by passing before expiry.","Key Regulations"],
+["To register as an individual investment adviser, a candidate must pass:",["Only Level 1","Both Level 1 (X-A) and Level 2 (X-B)","Only Level 2","No exam"],1,"Both X-A and X-B are required under the IA regulations.","Key Regulations"],
+["An investment adviser owes the client a:",["Sales target","Fiduciary duty","Commission","Guarantee of profit"],1,"A fiduciary must act in the client's best interest, ahead of their own.","Ethics"],
+["Misselling, i.e., recommending unsuitable products, is:",["Encouraged","Prohibited","Required","Optional"],1,"Recommending products unsuited to the client violates suitability obligations and is prohibited.","Ethics"],
+["An investment adviser must disclose to clients:",["Nothing","All material information, including conflicts of interest and fees","Only good news","Only the fees of competitors"],1,"Full disclosure of material facts, conflicts and fees is required.","Key Regulations"],
+["Recommending a product mainly because it pays the adviser a higher commission:",["Is good practice","Violates the adviser's fiduciary duty","Is required by SEBI","Improves suitability"],1,"Letting commission drive advice breaches the duty to act in the client's best interest.","Ethics"],
+["Front-running, i.e., trading ahead of a client's order, is:",["Allowed","Unethical and prohibited","A fee mode","A type of advice"],1,"Front-running exploits client information for personal gain and is prohibited.","Ethics"],
+["Churning a client's portfolio means:",["Diversifying prudently","Excessive trading to generate fees, which is unethical","Rebalancing once a year","Holding for the long term"],1,"Churning runs up costs/fees without client benefit and is unethical.","Ethics"],
+["An investment adviser must keep client information:",["Public","Confidential","On social media","With competitors"],1,"Client confidentiality is a core ethical and regulatory obligation.","Ethics"],
+["Core ethical principles for an adviser include:",["Secrecy and bias","Integrity, objectivity and diligence","Maximising personal gain","Avoiding disclosure"],1,"Integrity, objectivity, diligence and fairness underpin ethical advice.","Ethics"],
+["Insider trading and market manipulation by an adviser are:",["Permitted","Strictly prohibited","Fee modes","Ethical"],1,"These are illegal market abuses that an adviser must never engage in.","Ethics"],
+["Maintaining professional competence through continuing education reflects the principle of:",["Secrecy","Diligence / competence","Speculation","Front-running"],1,"Keeping skills current is part of acting diligently and competently.","Ethics"],
+["SEBI's online platform for filing investor complaints is:",["SWIFT","SCORES","NEFT","BHIM"],1,"SCORES is SEBI's Complaints Redress System for investor grievances.","Grievance Redress"],
+["Appeals against orders of SEBI are heard by the:",["High Court directly","Securities Appellate Tribunal (SAT)","RBI","Consumer court"],1,"SAT hears appeals against SEBI (and certain other) orders.","Grievance Redress"],
+["An appeal against an order of the Securities Appellate Tribunal lies with the:",["District court","Supreme Court","SEBI","RBI"],1,"A SAT order can be appealed to the Supreme Court on a question of law.","Grievance Redress"],
+["SEBI's mechanism for resolving market-related disputes through online conciliation/arbitration is:",["IPO","Online Dispute Resolution (ODR)","SIP","KYC"],1,"The Online Dispute Resolution (ODR/SMART ODR) portal provides conciliation and arbitration for market disputes.","Grievance Redress"],
+["Grievances against a bank are handled under the:",["SCORES","RBI's Ombudsman / Integrated Ombudsman Scheme","SAT","IRDAI"],1,"Banking complaints are addressed through the RBI Ombudsman framework.","Grievance Redress"],
+["Insurance grievances are handled through the:",["SCORES","Insurance Ombudsman (under IRDAI)","SAT","Depository"],1,"The Insurance Ombudsman mechanism under IRDAI handles policyholder grievances.","Grievance Redress"],
+["The usual first step in grievance redress is to:",["Go directly to the Supreme Court","Approach the concerned entity/intermediary directly","File on SCORES first","Contact the media"],1,"Investors should first raise the complaint with the entity before escalating to the regulator.","Grievance Redress"],
+["If a complaint remains unresolved by a securities-market entity, the investor can escalate to:",["RBI","SEBI via SCORES","The insurance ombudsman","The labour court"],1,"Unresolved securities complaints can be escalated to SEBI through SCORES.","Grievance Redress"],
+["The purpose of investor grievance redress mechanisms is to:",["Increase fees","Protect investors and ensure timely resolution of complaints","Promote products","Replace regulation"],1,"They exist to safeguard investors and resolve disputes efficiently.","Grievance Redress"],
+["An investment adviser providing implementation services must do so:",["By charging commission","Through direct plans, without receiving commission","Only for HNIs","Without client consent"],1,"Implementation by an IA must use direct/zero-commission options to preserve the no-conflict principle.","Operations"],
+["A functional website with required disclosures is:",["Optional for IAs","A requirement for investment advisers","Banned","Only for distributors"],1,"IAs are required to maintain a functional website carrying mandated disclosures.","Key Regulations"],
+["The eligibility to register as an investment adviser includes:",["Only being over 18","Qualification and certification requirements","Owning a brokerage","A minimum trading volume"],1,"Eligibility combines a relevant qualification with the prescribed certification (and other criteria).","Key Regulations"],
+["An adviser must act in the interest of:",["The product manufacturer","The client","The distributor","The exchange"],1,"The client's interest is paramount under the fiduciary standard.","Ethics"],
+["Accepting gifts that could influence the advice given is:",["Encouraged","A conflict that compromises objectivity","A fee mode","Required"],1,"Inducements that could bias advice undermine objectivity and must be avoided.","Ethics"],
+["Making misleading claims about past performance is:",["Good marketing","Prohibited","A disclosure","A fee"],1,"Misleading or unsubstantiated performance claims are prohibited.","Ethics"],
+["Risk profiling and suitability together ensure that:",["Every client buys the same product","Advice is appropriate to each client's situation","The adviser earns more","KYC is skipped"],1,"They tie the recommendation to the specific client's needs and risk capacity.","Operations"],
+["An investment adviser's fee can be charged:",["Only as commission from the AMC","Directly from the client, within SEBI's permitted modes and caps","Only as a share of profits","Without any cap or disclosure"],1,"IAs charge clients directly under permitted modes (AUA or fixed), subject to caps and disclosure.","Operations"],
+["The segregation requirement means an entity offering both advice and distribution must:",["Mix the two freely","Keep advisory and distribution at arm's length (separately identifiable)","Stop advising","Stop distribution only"],1,"Advisory and distribution must be kept separate to manage conflicts of interest.","Operations"],
+["SEBI's overarching objective in regulating advisers is:",["To raise revenue","Investor protection and orderly market development","To set stock prices","To run exchanges"],1,"Investor protection and market development guide SEBI's regulation of advisers.","Key Regulations"],
+["Recommending products without assessing suitability is:",["Best practice","A breach of the adviser's obligations","Required by SEBI","Ethical"],1,"Advice given without a suitability assessment breaches the IA obligations.","Operations"],
+["A conflict of interest is best managed by an adviser through:",["Concealment","Disclosure and, where needed, avoidance or segregation","Charging more","Ignoring it"],1,"Disclosure plus avoidance/segregation is the recognised way to manage conflicts.","Ethics"],
+["The body responsible for administration and supervision of investment advisers (delegated by SEBI) is the:",["RBI","Investment Adviser Administration and Supervisory Body (IAASB)","Insurance Ombudsman","Stock exchange listing committee"],1,"SEBI delegated day-to-day IA administration/supervision to the IAASB (operated by BSE).","Key Regulations"]
+]
+};
+
+const MODULE_NOTES = {
+m1:`
+<h3>1 · The financial planning process</h3>
+<p>Financial planning is an <b>ongoing, goal-driven process</b>, not a product sale. The standard six steps: (1) establish & define the client–adviser relationship, (2) gather data and define goals, (3) analyse the client's financial status, (4) develop recommendations, (5) implement, (6) monitor and review.</p>
+<ul>
+<li><b>Goals must be SMART</b> — Specific, Measurable, Achievable, Realistic, Time-bound. Each needs a rupee figure and a date.</li>
+<li><b>Adviser types:</b> a <b>fee-only</b> adviser is paid only by the client (no commissions); distributors earn commissions. SEBI IA Regulations, 2013 separate advice from distribution. An adviser owes a <b>fiduciary duty</b> — client's interest first.</li>
+<li><b>Life-cycle stages:</b> accumulation (high earning, build wealth) → consolidation → spending/retirement. Strategy shifts from growth toward income and capital preservation.</li>
+<li><b>Risk profiling</b> = risk tolerance (willingness) + risk capacity (ability to absorb loss).</li>
+<li><b>Net worth</b> = assets − liabilities (a point-in-time snapshot).</li>
+</ul>
+
+<h3>2 · Time value of money — the engine of the module</h3>
+<p>A rupee today is worth more than a rupee tomorrow because it can earn returns. Master these:</p>
+<div class="keyfact"><b>FV</b> = PV × (1+r)ⁿ &nbsp;·&nbsp; <b>PV</b> = FV ÷ (1+r)ⁿ &nbsp;·&nbsp; <b>Rule of 72:</b> years to double ≈ 72 ÷ rate%</div>
+<ul>
+<li><b>Real return</b> = (1+nominal) ÷ (1+inflation) − 1. Don't just subtract — the division form is what NISM tests.</li>
+<li><b>Effective annual rate</b> = (1 + r/m)^m − 1, where m = compounding periods/year. More frequent compounding ⇒ higher effective rate.</li>
+<li><b>CAGR</b> = (End ÷ Start)^(1/years) − 1.</li>
+<li><b>Annuity</b> = equal periodic cash flows; an <b>annuity-due</b> (start of period) has a higher PV than an ordinary annuity (end of period).</li>
+<li>Higher discount rate ⇒ lower PV. Longer horizon ⇒ compounding does more work. <b>Starting early beats chasing rate.</b></li>
+</ul>
+
+<h3>3 · Cash flow management & budgeting</h3>
+<ul>
+<li><b>Cash flow statement</b> = inflows vs outflows over a period (vs net worth, a snapshot).</li>
+<li><b>Savings ratio</b> = savings ÷ income. <b>Surplus</b> = income − expenses, the fuel for investing.</li>
+<li><b>Emergency fund</b> = 3–6 months of expenses, held in liquid, low-risk instruments.</li>
+<li>Watch <b>lifestyle inflation</b> (spending creeping up with income). Use <b>"pay yourself first"</b> — save before you spend.</li>
+</ul>
+
+<h3>4 · Debt management & loans</h3>
+<ul>
+<li><b>EMI</b> = principal + interest. Early EMIs are interest-heavy; the principal share grows over time.</li>
+<li><b>LTV</b> = loan ÷ asset value. <b>DTI</b> = debt obligations ÷ income — high DTI limits further borrowing.</li>
+<li><b>Good debt</b> builds assets/income (home, education); <b>bad debt</b> funds consumption (revolving card balances).</li>
+<li><b>Prepayment</b> cuts outstanding principal and total interest. <b>Longer tenure</b> ⇒ lower EMI but more total interest.</li>
+<li>Higher <b>credit score</b> ⇒ better rates and approval. Floating-rate loans reprice with the benchmark (EMI or tenure adjusts).</li>
+</ul>
+`,
+m2:`
+<h3>1 · The financial system & regulators</h3>
+<p>Financial markets channel <b>savings from surplus units to deficit units</b>. Split them two ways: <b>money market</b> (short-term, ≤1 year — T-bills, commercial paper, certificates of deposit, call money) vs <b>capital market</b> (long-term — equity and debt); and <b>primary market</b> (new issues, issuer raises capital) vs <b>secondary market</b> (existing securities trade, providing liquidity and price discovery).</p>
+<div class="keyfact">Know the regulator map cold: <b>SEBI</b> → securities · <b>RBI</b> → banking, money market, G-secs · <b>IRDAI</b> → insurance · <b>PFRDA</b> → pension.</div>
+<h3>2 · Securities market segments & infrastructure</h3>
+<ul>
+<li><b>Segments:</b> equity (cash), debt, derivatives, currency, commodity.</li>
+<li><b>Exchanges & indices:</b> NSE (Nifty 50) and BSE (Sensex, 30 stocks). Market cap = price × outstanding shares.</li>
+<li><b>Depositories</b> NSDL & CDSL hold securities in <b>demat</b> (electronic) form; you access them via a <b>Depository Participant (DP)</b>. <b>Dematerialisation</b> = physical → electronic.</li>
+<li><b>Clearing corporation</b> guarantees settlement as central counterparty. Equity settlement is <b>T+1</b> (optional T+0 exists for select stocks).</li>
+</ul>
+<h3>3 · Raising capital</h3>
+<ul>
+<li><b>IPO</b> (first public issue) · <b>FPO</b> (further issue by a listed co.) · <b>Rights</b> (pro-rata to existing holders) · <b>Bonus</b> (free shares from reserves) · <b>Private placement</b> (select investors) · <b>QIP</b> (to QIBs) · <b>OFS</b> (existing holders sell).</li>
+<li><b>Book building</b> discovers price via a band; <b>ASBA</b> blocks funds till allotment; <b>anchor investors</b> commit early with a lock-in; <b>underwriting</b> = buying the unsubscribed portion.</li>
+<li>Grievances go to <b>SCORES</b> (SEBI's complaint platform).</li>
+</ul>
+`,
+m3:`
+<h3>1 · Investment basics & equity</h3>
+<p>Investing (fundamentals, longer horizon) differs from speculation (short-term price bets). Higher expected return demands higher risk. Equity = <b>ownership</b> with a <b>residual claim</b> (paid after creditors and preference shares). Preference shares get a fixed dividend and rank ahead of equity, usually without voting rights.</p>
+<div class="keyfact">Valuation ratios: <b>EPS</b> = profit ÷ shares · <b>P/E</b> = price ÷ EPS · <b>Dividend yield</b> = DPS ÷ price · <b>P/B</b> = price ÷ book value. Bonus & splits raise share count and adjust price down — wealth unchanged.</div>
+<h3>2 · Fixed income — the inverse relationship</h3>
+<ul>
+<li><b>Coupon</b> = periodic interest on face value; <b>face value</b> = principal at maturity.</li>
+<li><b>Bond price and yield move inversely.</b> <b>Current yield</b> = annual coupon ÷ current price. <b>YTM</b> = total return if held to maturity.</li>
+<li><b>Duration</b> = price sensitivity to rate changes; higher duration ⇒ more interest-rate risk.</li>
+<li>Risks: <b>interest-rate</b> (prices fall as rates rise), <b>credit/default</b>, <b>reinvestment</b>, <b>liquidity</b>. G-secs ≈ no default risk; AAA = top safety.</li>
+</ul>
+<h3>3 · Derivatives</h3>
+<ul>
+<li>A derivative's value comes from an <b>underlying</b>. <b>Forwards</b> = customised OTC; <b>futures</b> = standardised, exchange-traded.</li>
+<li><b>Call</b> = right to buy at strike; <b>put</b> = right to sell. Buyer pays a <b>premium</b>; max loss for a buyer = the premium.</li>
+<li><b>Premium = intrinsic value + time value.</b> Call is ITM when spot &gt; strike; intrinsic value of a call = max(spot − strike, 0).</li>
+<li>Uses: <b>hedging</b> (offset risk), <b>arbitrage</b> (near risk-free price gaps), <b>speculation</b> (leveraged bets — high risk). <b>Margin</b> = collateral, marked to market.</li>
+</ul>
+`,
+m4:`
+<h3>1 · Mutual funds</h3>
+<p><b>NAV</b> = (assets − liabilities) ÷ units, declared end-of-day. <b>Open-ended</b> = buy/redeem at NAV, no maturity; <b>close-ended</b> = fixed tenure, trades on exchange. Types: equity, debt, hybrid, liquid, index, ETF, FoF, solution-oriented.</p>
+<ul>
+<li><b>Direct vs regular:</b> direct has a lower expense ratio (no distributor commission) → better long-term net returns.</li>
+<li><b>Growth</b> reinvests (NAV rises); <b>IDCW</b> pays out (NAV drops by the payout).</li>
+<li><b>Expense ratio</b> = annual running cost; SEBI caps it on AUM-based slabs that fall as assets grow. (Note: exact slab % changed under SEBI MF Regulations 2026 — match your workbook edition.) <b>Exit load</b> = charge on early redemption.</li>
+<li><b>SIP</b> (rupee-cost averaging) · <b>STP</b> (scheme-to-scheme) · <b>SWP</b> (regular withdrawal). <b>ELSS</b> = tax-saving equity fund with a <b>3-year lock-in</b>.</li>
+<li>Structure: <b>sponsor → trustee → AMC</b> (three-tier trust). <b>AMFI</b> = industry body.</li>
+</ul>
+<h3>2 · PMS — segregated, for HNIs</h3>
+<div class="keyfact"><b>PMS minimum = ₹50 lakh.</b> Funds are held in the investor's <b>own segregated account</b> (not pooled). <b>Discretionary</b> (manager decides) vs <b>non-discretionary</b> (client decides). Returns can never be guaranteed.</div>
+<h3>3 · Alternative Investment Funds</h3>
+<ul>
+<li><b>AIF minimum commitment = ₹1 crore</b> (₹25 lakh for employees/directors of the AIF/manager). Max <b>1,000 investors</b> per scheme; close-ended schemes run a minimum <b>3 years</b>.</li>
+<li><b>Category I</b> — start-ups, SMEs, infra, social (VC/angel). <b>Category II</b> — PE & debt funds, no major leverage. <b>Category III</b> — complex/leveraged strategies (hedge funds); <b>taxed at the fund level</b> (no pass-through).</li>
+</ul>
+`,
+m5:`
+<h3>1 · Risk, return & diversification</h3>
+<p>Portfolio return = weighted average of asset returns. <b>Total risk = standard deviation</b> (variance is its square). Split risk into <b>systematic</b> (market-wide, can't diversify away) and <b>unsystematic</b> (specific, diversifiable). Diversification works best when assets have <b>low or negative correlation</b> (correlation ranges −1 to +1; +1 gives no benefit).</p>
+<h3>2 · Beta & CAPM</h3>
+<div class="keyfact"><b>Beta</b> = systematic risk vs market (market beta = 1; &gt;1 aggressive, &lt;1 defensive). <b>CAPM required return = Rf + β(Rm − Rf)</b>. Market risk premium = Rm − Rf.</div>
+<ul>
+<li><b>Efficient frontier</b> = max return for each risk level. The <b>IPS</b> documents objectives, constraints and strategy.</li>
+<li><b>Asset allocation:</b> strategic (long-term target) vs tactical (short-term tilts). <b>Rebalancing</b> restores targets — effectively sell winners, buy laggards.</li>
+</ul>
+<h3>3 · Performance measurement</h3>
+<ul>
+<li><b>Sharpe</b> = (Rp − Rf) ÷ standard deviation — uses <b>total risk</b>. Best for an undiversified portfolio.</li>
+<li><b>Treynor</b> = (Rp − Rf) ÷ beta — uses <b>systematic risk</b>. Best for a well-diversified portfolio.</li>
+<li><b>Jensen's alpha</b> = actual return − CAPM-expected return; positive alpha = outperformance.</li>
+<li><b>Time-weighted</b> return judges the manager (removes cash-flow timing); <b>money-weighted (IRR)</b> reflects the investor's actual experience. <b>Tracking error</b> = deviation from benchmark.</li>
+</ul>
+`,
+m6:`
+<div class="keyfact" style="border-left-color:var(--danger)"><b>Read this first — moving target.</b> SEBI amended the IA framework in Dec 2024: the <b>net-worth requirement (₹5L individual / ₹50L non-individual) was replaced by a deposit requirement</b>; the <b>corporatisation threshold moved from 150 to 300 clients</b>; and the <b>5-year experience requirement was dropped</b>. Your exam follows whichever <b>NISM workbook edition</b> is live — which may still teach the older numbers. <b>Confirm these specific figures in your workbook and answer per the workbook.</b> The questions here deliberately test stable concepts, not these volatile numbers.</div>
+<h3>1 · Operational aspects</h3>
+<ul>
+<li><b>Process:</b> KYC → <b>risk profiling</b> → <b>suitability</b> assessment → advice. Advice must fit the client's goals, risk profile and circumstances.</li>
+<li>A written <b>advisory agreement</b> is mandatory. An IA cannot execute trades without the client's <b>explicit per-trade consent</b>, and implementation must be via <b>direct (zero-commission)</b> options.</li>
+<li><b>Two fee modes:</b> AUA (% of assets under advice) and fixed fee — both capped by SEBI. Keep <b>records</b> (≈5 years) and undergo an <b>annual compliance audit</b>.</li>
+</ul>
+<h3>2 · Key regulations</h3>
+<ul>
+<li>Governed by the <b>SEBI (Investment Advisers) Regulations, 2013</b>. You must <b>register with SEBI</b> and hold the prescribed <b>NISM certification</b> (renewed before expiry); both <b>X-A and X-B</b> are required.</li>
+<li>An IA owes a <b>fiduciary duty</b>, must <b>disclose</b> all material facts/conflicts/fees, <b>cannot guarantee returns</b>, and must keep <b>advisory and distribution segregated</b> (group level for non-individuals). Day-to-day administration is delegated to the <b>IAASB</b> (run by BSE).</li>
+</ul>
+<h3>3 · Ethics</h3>
+<ul>
+<li>Core principles: <b>integrity, objectivity, diligence, fairness, confidentiality</b>, and acting in the <b>client's best interest</b>.</li>
+<li>Prohibited: <b>misselling</b>, <b>front-running</b>, <b>churning</b>, misleading performance claims, taking inducements that bias advice, insider trading and market manipulation.</li>
+</ul>
+<h3>4 · Grievance redress</h3>
+<div class="keyfact">First approach the <b>entity</b> → escalate to <b>SCORES</b> (SEBI's complaint platform) → unresolved market disputes go to <b>ODR (SMART ODR)</b> → appeals against SEBI orders go to the <b>Securities Appellate Tribunal (SAT)</b> → then the <b>Supreme Court</b>. Sector mechanisms: <b>RBI Ombudsman</b> (banking), <b>Insurance Ombudsman</b> (IRDAI).</div>
+`
+};
+
+/* ============================================================
+   STATE + PERSISTENCE (window.storage)
+============================================================ */
+const SKEY='nism_xa_progress';
+let STATE={answers:{}, plan:{}, mocks:{}};
+async function loadState(){
+  try{const r=await window.storage.get(SKEY); if(r&&r.value) STATE=JSON.parse(r.value);}catch(e){}
+  if(!STATE.answers)STATE.answers={}; if(!STATE.plan)STATE.plan={}; if(!STATE.mocks)STATE.mocks={};
+}
+async function saveState(){
+  try{await window.storage.set(SKEY, JSON.stringify(STATE));}catch(e){}
+}
+
+/* ============================================================
+   HELPERS
+============================================================ */
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
+const fmtDate=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+function daysLeft(){return Math.max(0,Math.ceil((EXAM_DATE-new Date())/86400000));}
+function moduleStats(mid){
+  const qs=BANK[mid]||[]; let ans=0,ok=0;
+  qs.forEach((q,i)=>{const k=mid+'-'+i; if(STATE.answers[k]!=null){ans++; if(STATE.answers[k]===q[2])ok++;}});
+  return {total:qs.length, answered:ans, correct:ok};
+}
+// Readiness = sum over modules of (mark-weight × accuracy-on-attempted × coverage)
+function readiness(){
+  let num=0, den=0;
+  MODULES.forEach(m=>{
+    const s=moduleStats(m.id); den+=m.marks;
+    if(s.total>0 && s.answered>0){
+      const acc=s.correct/s.answered, cov=s.answered/s.total;
+      num+=m.marks*acc*cov;
+    }
+  });
+  return den? Math.round(100*num/den):0;
+}
+
+/* ============================================================
+   VIEWS
+============================================================ */
+let CUR='dash';
+const TABS=[['welcome','Start'],['dash','Dashboard'],['plan','14-Day Plan'],['modules','Modules'],['mocks','Mock Tests'],['resources','Resources']];
+function buildTabs(){
+  const n=$('#tabs'); n.innerHTML='';
+  TABS.forEach(([id,label])=>{const b=el('button',id===CUR?'on':'',label); b.onclick=()=>go(id); n.appendChild(b);});
+}
+function go(id){CUR=id; buildTabs(); document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  $('#v-'+id).classList.add('on'); window.scrollTo({top:0,behavior:'smooth'}); render(id);}
+
+function render(id){
+  if(id==='welcome')renderWelcome();
+  if(id==='dash')renderDash();
+  if(id==='plan')renderPlan();
+  if(id==='modules')renderModules();
+  if(id==='mocks')renderMocks();
+  if(id==='resources')renderResources();
+}
+
+function renderWelcome(){
+  const v=$('#v-welcome'); v.innerHTML='';
+  const w=el('div','welcome');
+  w.innerHTML=`
+   <div class="eyebrow">NISM X-A · Investment Adviser (Level 1)</div>
+   <h1 class="wtitle">This one's a <em>cakewalk</em>, Amrish.<br>14 days, an hour or two — done.</h1>
+   <p class="wlead">Let's be honest about the level here. You scored <b>705 on the GMAT Focus</b> and you've been running <b>MyProBuddy for 7+ years</b> — you out-reason and out-execute this exam's target candidate by a mile. X-A is a 60%-pass certification whose national fail rate comes mostly from people <i>without</i> a finance background. That isn't you.</p>
+   <p class="wlead">Most of the syllabus — planning, time value of money, markets, products, portfolios — is stuff you already think in. The genuinely new bit is a thin layer of India-specific regulation and a few definitions to memorise. That's it.</p>
+
+   <div class="creds">
+     <div class="cred"><div class="cv">705</div><div class="cl">GMAT Focus — top-percentile reasoning</div></div>
+     <div class="cred"><div class="cv">7+ yrs</div><div class="cl">Running MyProBuddy Ventures</div></div>
+     <div class="cred"><div class="cv">14 days</div><div class="cl">~1.5 hrs/day · ≈21 hours total</div></div>
+   </div>
+
+   <div class="wbox">
+     <h3>What it actually takes</h3>
+     <div class="wsteps">
+       <div class="wstep"><span class="wn">1</span><div><b>Days 1–10:</b> read each module's short notes, clear its 50 questions, re-do the ones you miss. Six modules, weighted to the heavy ones (1, 3, 6).</div></div>
+       <div class="wstep"><span class="wn">2</span><div><b>Days 11–14:</b> five full timed mocks. This is the part that actually matters — not the concepts, the <b>exam temperament</b>.</div></div>
+       <div class="wstep"><span class="wn">3</span><div><b>Sit it when the gauge is green.</b> You'll likely be ready well before 20 July.</div></div>
+     </div>
+   </div>
+
+   <p class="wlead" style="font-size:15px">The <b>one</b> thing to respect: <b>negative marking</b> (−0.25 per wrong answer). It's the only way strong candidates trip up — by over-answering and guessing. The mocks train that out of you. Master the discipline of skipping what you can't narrow down, and there's nothing here that troubles you.</p>
+
+   <div class="wcta">
+     <button class="btn primary big" id="wstart">Start preparing →</button>
+     <button class="btn ghost" id="wplan">See the 14-day plan</button>
+   </div>
+   <p style="font-size:12px;color:var(--faint);margin-top:22px">Heads-up kept honest: questions here are original and syllabus-aligned, so the official NISM workbook stays the source of truth — and two figure-sensitive areas (fund expense slabs, IA eligibility rules) are flagged in-app because the rules changed recently. Confirm those against your workbook edition.</p>`;
+  v.appendChild(w);
+  $('#wstart').onclick=()=>go('dash');
+  $('#wplan').onclick=()=>go('plan');
+}
+
+function renderDash(){
+  const v=$('#v-dash'); v.innerHTML='';
+  v.appendChild(el('h1','page','Readiness cockpit'));
+  v.appendChild(el('p','sub','Your exam-weighted readiness, time remaining, and where to focus next.'));
+
+  const hero=el('div','hero');
+  // gauge
+  const R=readiness(), C=2*Math.PI*82, off=C*(1-R/100);
+  const gc=el('div','card gauge-card');
+  gc.innerHTML=`<div class="gauge"><svg width="200" height="200">
+    <circle cx="100" cy="100" r="82" fill="none" stroke="var(--line)" stroke-width="14"/>
+    <circle cx="100" cy="100" r="82" fill="none" stroke="var(--accent)" stroke-width="14"
+      stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/>
+    </svg><div class="gnum"><b>${R}<span style="font-size:20px">%</span></b><span>Exam-weighted</span></div></div>
+    <p class="cap">Weighted by official module marks × your accuracy × coverage. Climbs as you complete questions correctly.</p>`;
+  hero.appendChild(gc);
+
+  // right column: counters + module bars
+  const right=el('div','');
+  const cr=el('div','count-row');
+  const tot=MODULES.reduce((a,m)=>a+moduleStats(m.id).total,0);
+  const ans=MODULES.reduce((a,m)=>a+moduleStats(m.id).answered,0);
+  const planDone=Object.values(STATE.plan).filter(Boolean).length;
+  cr.innerHTML=`
+    <div class="stat"><div class="k warm">${daysLeft()}</div><div class="l">Days to exam · 20 Jul</div></div>
+    <div class="stat"><div class="k acc">${ans}<span style="color:var(--faint);font-size:16px">/${tot}</span></div><div class="l">Questions attempted</div></div>`;
+  right.appendChild(cr);
+  const cr2=el('div','count-row');
+  cr2.innerHTML=`
+    <div class="stat"><div class="k">${planDone}<span style="color:var(--faint);font-size:16px">/${PLAN.length}</span></div><div class="l">Plan days done</div></div>
+    <div class="stat"><div class="k">${MODULES.filter(m=>moduleStats(m.id).total>0).length}<span style="color:var(--faint);font-size:16px">/6</span></div><div class="l">Modules loaded</div></div>`;
+  right.appendChild(cr2);
+  hero.appendChild(right);
+  v.appendChild(hero);
+
+  v.appendChild(el('div','lead','Modules · weighted by exam marks'));
+  const list=el('div','mlist');
+  MODULES.forEach(m=>{
+    const s=moduleStats(m.id);
+    const pct=s.total? Math.round(100*s.answered/s.total):0;
+    const row=el('button','mrow');
+    const loaded=s.total>0;
+    row.innerHTML=`<span class="mno">0${m.no}</span>
+      <span class="mname">${m.name}<small>${m.chapters}</small></span>
+      <span class="mmarks">${m.marks} marks</span>
+      <span class="bar"><i style="width:${pct}%"></i></span>
+      <span class="pct">${loaded?pct+'%':'—'}</span>`;
+    row.onclick=()=>{ if(loaded){openModule(m.id);} else {go('modules');} };
+    list.appendChild(row);
+  });
+  v.appendChild(list);
+}
+
+function renderPlan(){
+  const v=$('#v-plan'); v.innerHTML='';
+  v.appendChild(el('h1','page','14-day study plan'));
+  v.appendChild(el('p','sub','≈1.5 hrs/day · 14-day intensive · concepts compressed into Days 1–10, mocks protected for Days 11–14. Tick each day as you finish — it saves automatically.'));
+  const weeks=[['Phase 1 · Foundations — Personal Financial Planning (37 marks)',0,2],
+    ['Phase 2 · Markets & Products (10 + 30 + 23 marks)',2,7],
+    ['Phase 3 · Portfolio construction & Regulation (20 + 30 marks)',7,10],
+    ['Phase 4 · Full mocks & final polish',10,14]];
+  weeks.forEach(([title,a,b])=>{
+    const wk=el('div','planweek'); wk.appendChild(el('div','wkhdr',title));
+    for(let i=a;i<b;i++){
+      const [tag,task]=PLAN[i]; const dn=i+1;
+      const date=new Date(PLAN_START); date.setDate(date.getDate()+i);
+      const done=!!STATE.plan[dn];
+      const d=el('div','day'+(done?' done':''));
+      d.innerHTML=`<div class="chk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="3.5"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div class="dmeta"><div class="dtop"><span class="dno">DAY ${dn}</span><span class="ddate">${fmtDate(date)}</span><span class="dtag">${tag}</span></div>
+        <div class="dtask">${task}</div></div>`;
+      d.querySelector('.chk').onclick=()=>{STATE.plan[dn]=!STATE.plan[dn]; saveState(); renderPlan();};
+      wk.appendChild(d);
+    }
+    v.appendChild(wk);
+  });
+}
+
+function renderModules(){
+  const v=$('#v-modules'); v.innerHTML='';
+  v.appendChild(el('h1','page','Module question banks'));
+  v.appendChild(el('p','sub','50 questions per module with worked explanations. Modules 1–5 are live; Module 6 (regulations & ethics) loads next.'));
+  const list=el('div','mlist');
+  MODULES.forEach(m=>{
+    const s=moduleStats(m.id); const loaded=s.total>0;
+    const pct=loaded?Math.round(100*s.answered/s.total):0;
+    const acc=s.answered?Math.round(100*s.correct/s.answered):0;
+    const row=el('button','mrow');
+    row.innerHTML=`<span class="mno">0${m.no}</span>
+      <span class="mname">${m.name}<small>${loaded? s.total+' questions · '+acc+'% accuracy so far':'Coming in next build'}</small></span>
+      <span class="mmarks">${m.marks} marks</span>
+      <span class="bar"><i style="width:${pct}%"></i></span>
+      <span class="pct">${loaded?pct+'%':''}</span>`;
+    if(loaded){row.onclick=()=>openModule(m.id);} else {row.style.opacity=.5;}
+    list.appendChild(row);
+  });
+  v.appendChild(list);
+}
+
+/* ---- Module detail: notes + practice runner ---- */
+let RUN=null;
+function openModule(mid){
+  go('modules');
+  const v=$('#v-modules'); v.innerHTML='';
+  const m=MODULES.find(x=>x.id===mid);
+  const back=el('button','backbtn','← All modules'); back.onclick=()=>renderModules(); v.appendChild(back);
+  v.appendChild(el('h1','page','Module '+m.no+' · '+m.name));
+  v.appendChild(el('p','sub',m.marks+' marks in the exam · '+m.chapters));
+  if(MODULE_NOTES[mid]){const n=el('div','notes',MODULE_NOTES[mid]); v.appendChild(n);}
+  v.appendChild(el('div','lead','Practice — '+(BANK[mid].length)+' questions'));
+  const startWrap=el('div','');
+  const s=moduleStats(mid);
+  const startBtn=el('button','btn primary', s.answered>0?'Resume practice':'Start practice');
+  startBtn.onclick=()=>startRun(mid,false);
+  startWrap.appendChild(startBtn);
+  if(s.answered>0){
+    const retry=el('button','btn ghost','Re-do wrong answers'); retry.style.marginLeft='10px';
+    retry.onclick=()=>startRun(mid,true); startWrap.appendChild(retry);
+  }
+  v.appendChild(startWrap);
+  const mount=el('div',''); mount.id='runmount'; mount.style.marginTop='22px'; v.appendChild(mount);
+}
+
+function startRun(mid,wrongOnly){
+  let idxs=BANK[mid].map((_,i)=>i);
+  if(wrongOnly){idxs=idxs.filter(i=>{const k=mid+'-'+i; return STATE.answers[k]!=null && STATE.answers[k]!==BANK[mid][i][2];});}
+  if(idxs.length===0)idxs=BANK[mid].map((_,i)=>i);
+  RUN={mid,idxs,pos:0,picked:null};
+  drawQ();
+}
+function drawQ(){
+  const mount=$('#runmount'); mount.innerHTML='';
+  const {mid,idxs,pos}=RUN;
+  const qi=idxs[pos]; const q=BANK[mid][qi];
+  // score bar
+  let ok=0,no=0; idxs.forEach(i=>{const k=mid+'-'+i; if(STATE.answers[k]!=null){STATE.answers[k]===BANK[mid][i][2]?ok++:no++;}});
+  const bar=el('div','quizbar');
+  bar.innerHTML=`<span class="qprog">Question ${pos+1} of ${idxs.length}</span>
+    <span class="qscore"><span class="ok">✓ ${ok}</span><span class="no">✕ ${no}</span></span>`;
+  mount.appendChild(bar);
+
+  const card=el('div','qcard');
+  card.appendChild(el('div','qtag',q[4]));
+  card.appendChild(el('div','qtext',q[1+0]?q[0]:q[0]));
+  const opts=el('div','opts');
+  const letters=['A','B','C','D'];
+  const prev=STATE.answers[mid+'-'+qi];
+  const answered=prev!=null || RUN.picked!=null;
+  q[1].forEach((o,oi)=>{
+    const b=el('button','opt');
+    b.innerHTML=`<span class="lt">${letters[oi]}</span><span>${o}</span>`;
+    const chosen = RUN.picked!=null?RUN.picked:prev;
+    if(answered){
+      b.classList.add('locked');
+      if(oi===q[2])b.classList.add('correct');
+      if(oi===chosen && chosen!==q[2])b.classList.add('wrong');
+    }else{
+      b.onclick=()=>{RUN.picked=oi; STATE.answers[mid+'-'+qi]=oi; saveState(); drawQ();};
+    }
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+
+  const expl=el('div','expl'+(answered?' show':''));
+  const chosen = RUN.picked!=null?RUN.picked:prev;
+  const verdict = answered? (chosen===q[2]?'<b>Correct.</b> ':'<b>Not quite.</b> ') : '';
+  expl.innerHTML=verdict+q[3];
+  card.appendChild(expl);
+
+  const nav=el('div','qnav');
+  const prevB=el('button','btn ghost','← Previous'); prevB.disabled=pos===0;
+  prevB.onclick=()=>{RUN.pos--; RUN.picked=null; drawQ();};
+  const nextB=el('button','btn primary', pos===idxs.length-1?'Finish':'Next →');
+  nextB.disabled=!answered;
+  nextB.onclick=()=>{ if(pos===idxs.length-1){showResult();} else {RUN.pos++; RUN.picked=null; drawQ();} };
+  nav.appendChild(prevB); nav.appendChild(nextB);
+  card.appendChild(nav);
+  mount.appendChild(card);
+}
+function showResult(){
+  const mount=$('#runmount'); mount.innerHTML='';
+  const {mid,idxs}=RUN;
+  let ok=0; idxs.forEach(i=>{const k=mid+'-'+i; if(STATE.answers[k]===BANK[mid][i][2])ok++;});
+  const pct=Math.round(100*ok/idxs.length);
+  const pass=pct>=60;
+  const card=el('div','qcard result');
+  card.innerHTML=`<div class="rnum ${pass?'pass':'fail'}">${pct}%</div>
+    <p style="color:var(--muted);margin:6px 0 0">${ok} of ${idxs.length} correct · pass line is 60%</p>
+    <p style="margin:14px 0 0;font-size:14px">${pass?'Solid. Re-test anything you missed, then move to the next module.':'Below the line — re-read the notes and re-do the wrong answers before moving on.'}</p>`;
+  const again=el('button','btn primary','Re-do wrong answers'); again.style.marginTop='18px';
+  again.onclick=()=>startRun(mid,true); card.appendChild(again);
+  const close=el('button','btn ghost','Back to module'); close.style.marginTop='18px'; close.style.marginLeft='10px';
+  close.onclick=()=>openModule(mid); card.appendChild(close);
+  mount.appendChild(card);
+}
+
+/* ============================================================
+   MOCK ENGINE
+============================================================ */
+const MCQ_PER_MOCK=80, MOCK_MIN=180, MOCK_PASS=60;
+// 2 caselets per mock: {ctx, qs:[[text,opts,ans,expl,tag] x5]}
+const MOCKS=[
+{title:'Mock Test 1',caselets:[
+ {ctx:'Rohan, aged 30, earns ₹1,20,000 per month and spends ₹80,000. He wants to build a house corpus and has not yet set up an emergency fund.',qs:[
+  ["Rohan's monthly surplus is:",["₹20,000","₹40,000","₹60,000","₹80,000"],1,"Surplus = income − expenses = 1,20,000 − 80,000 = ₹40,000.","Cash Flow"],
+  ["His savings ratio is approximately:",["20%","33%","50%","67%"],1,"Savings ratio = 40,000 ÷ 1,20,000 ≈ 33%.","Cash Flow"],
+  ["A suitable emergency fund for Rohan is about:",["₹40,000","₹2.4–4.8 lakh","₹12 lakh","₹50 lakh"],1,"3–6 months of his ₹80,000 expenses = roughly ₹2.4–4.8 lakh.","Cash Flow"],
+  ["This emergency fund should be held in:",["Mid-cap equity","Liquid, low-risk instruments","A 15-year bond","PMS"],1,"Contingency money needs liquidity and safety, not high returns.","Cash Flow"],
+  ["The 'pay yourself first' principle suggests Rohan should:",["Spend, then save what is left","Invest the surplus before discretionary spending","Stop investing","Take a personal loan"],1,"Automating savings before spending ensures goals get funded.","Cash Flow"]]},
+ {ctx:'Meera owns a bond with ₹1,000 face value and a 9% coupon, currently trading at ₹900. She is also considering an equity mutual fund.',qs:[
+  ["The bond's current yield is:",["9%","10%","8.1%","11%"],1,"Current yield = annual coupon ₹90 ÷ price ₹900 = 10%.","Fixed Income"],
+  ["If market interest rates rise, the bond's price will:",["Rise","Fall","Stay the same","Double"],1,"Bond prices move inversely to yields.","Fixed Income"],
+  ["The equity fund's risk versus the bond is generally:",["Lower","Higher","Identical","Zero"],1,"Equity carries higher risk (and higher expected return) than a bond.","Investment Basics"],
+  ["Holding both the bond and the equity fund mainly reduces:",["Systematic risk","Unsystematic risk","All risk to zero","Expected return"],1,"Diversification across assets reduces specific (unsystematic) risk.","Diversification"],
+  ["The 9% coupon is calculated on the bond's:",["Market price","Face value","Current yield","Duration"],1,"Coupon is a percentage of face value, here 9% of ₹1,000 = ₹90.","Fixed Income"]]}
+]},
+{title:'Mock Test 2',caselets:[
+ {ctx:'Anil has ₹60 lakh to invest and is comparing a mutual fund with a Portfolio Management Service (PMS).',qs:[
+  ["The SEBI minimum investment for PMS is:",["₹5 lakh","₹50 lakh","₹1 crore","No minimum"],1,"PMS requires a minimum of ₹50 lakh.","PMS"],
+  ["In PMS, Anil's funds are:",["Pooled with other clients","Held in his own segregated account","Held by SEBI","Invested only in one stock"],1,"PMS holdings sit in the client's own account, unlike pooled mutual funds.","PMS"],
+  ["Compared with PMS, a mutual fund:",["Needs a higher minimum","Pools money into units with a much lower entry size","Has no NAV","Cannot be redeemed"],1,"Mutual funds pool investors and have far smaller minimums.","Mutual Funds"],
+  ["To minimise cost in the mutual fund, Anil should pick a:",["Regular plan","Direct plan","Closed NFO only","Higher-commission plan"],1,"Direct plans have no distributor commission, lowering the expense ratio.","Mutual Funds"],
+  ["A PMS provider:",["May guarantee returns","Cannot assure or guarantee returns","Must double the capital","Is unregulated"],1,"SEBI prohibits assured-return promises.","PMS"]]},
+ {ctx:'A portfolio has an expected market return of 12%, a risk-free rate of 6%, and a beta of 1.1. Its actual return was 15% with a standard deviation of 12%.',qs:[
+  ["The CAPM required return is:",["12.0%","12.6%","18.6%","6.6%"],1,"6 + 1.1 × (12 − 6) = 6 + 6.6 = 12.6%.","CAPM"],
+  ["A beta of 1.1 means the portfolio is:",["Less volatile than the market","Slightly more volatile than the market","Risk-free","Negatively correlated"],1,"Beta above 1 means moves are amplified versus the market.","CAPM"],
+  ["The Sharpe ratio is:",["0.75","1.25","0.50","1.00"],0,"(15 − 6) ÷ 12 = 0.75.","Performance"],
+  ["The portfolio's alpha (actual − CAPM) is about:",["+2.4%","−2.4%","0%","+9.0%"],0,"15% − 12.6% = +2.4% (outperformance).","Performance"],
+  ["Beta measures:",["Total risk","Systematic risk","Unsystematic risk","Liquidity"],1,"Beta gauges systematic (market) risk.","CAPM"]]}
+]},
+{title:'Mock Test 3',caselets:[
+ {ctx:'An adviser recommends a mutual fund to a conservative client and earns an undisclosed commission from the fund house. The recommended fund is aggressive.',qs:[
+  ["Earning an undisclosed commission while advising is:",["Acceptable","A conflict of interest that must be disclosed or avoided","Required by SEBI","Good practice"],1,"Undisclosed commissions create a conflict that must be disclosed/managed.","Ethics"],
+  ["Recommending an aggressive fund to a conservative client breaches:",["Confidentiality","Suitability","Record-keeping","Disclosure of fees"],1,"Advice must suit the client's risk profile.","Operations"],
+  ["The adviser's primary duty is to:",["The fund house","The client (fiduciary duty)","The exchange","Their own income"],1,"An IA must act in the client's best interest.","Ethics"],
+  ["To manage the conflict, the adviser should:",["Conceal it","Segregate advice from distribution and disclose it","Charge more","Ignore it"],1,"Disclosure plus segregation is the recognised way to manage conflicts.","Operations"],
+  ["Guaranteeing the client a return on this fund would be:",["Allowed","Prohibited","Encouraged","A fee mode"],1,"Assured returns are prohibited.","Ethics"]]},
+ {ctx:'Priya applies for shares in an IPO using ASBA, and separately checks the settlement of a secondary-market equity trade.',qs:[
+  ["Under ASBA, Priya's application money is:",["Debited immediately","Blocked in her bank account until allotment","Paid to the broker","Refunded with interest"],1,"ASBA blocks the funds, debiting only on allotment.","Primary Issuance"],
+  ["An IPO is part of the:",["Primary market","Secondary market","Money market","Derivatives market"],0,"An IPO issues new shares in the primary market.","Financial System"],
+  ["Her secondary-market equity trade settles on a:",["T+1 basis","T+5 basis","T+30 basis","Same-minute basis"],0,"Indian equities settle on T+1.","Clearing & Settlement"],
+  ["Her allotted shares are held in:",["Physical certificate form","Demat (electronic) form","Cash","A locker"],1,"Shares are credited to her demat account.","Depository System"],
+  ["IPO price discovery using a price band and investor bids is called:",["Underwriting","Book building","Churning","Front-running"],1,"Book building discovers the price from demand.","Primary Issuance"]]}
+]},
+{title:'Mock Test 4',caselets:[
+ {ctx:'Priya takes a ₹40 lakh home loan at a floating rate over 20 years.',qs:[
+  ["Each EMI consists of:",["Only principal","Principal plus interest","Only interest","A flat fee"],1,"An EMI repays both principal and interest.","Debt & Loans"],
+  ["In the early EMIs, the larger component is:",["Principal","Interest","Insurance","Tax"],1,"Early on, the high outstanding balance makes interest the larger part.","Debt & Loans"],
+  ["If the benchmark rate rises, typically her:",["Loan is waived","EMI or tenure increases","Interest stops","Principal falls"],1,"Floating-rate loans reprice; the EMI or tenure adjusts upward.","Debt & Loans"],
+  ["Prepaying part of the principal will:",["Increase total interest","Reduce the outstanding principal and total interest","Have no effect","Raise the rate"],1,"Lower principal means less interest accrues thereafter.","Debt & Loans"],
+  ["A home loan is generally considered:",["Bad debt","Good debt","A derivative","An equity"],1,"It funds an appreciating asset, so it is typically good debt.","Debt & Loans"]]},
+ {ctx:'A trader buys a call option with a strike price of ₹100 for a premium of ₹5. At expiry the spot price is ₹108.',qs:[
+  ["At expiry the option is:",["Out-of-the-money","In-the-money","At-the-money","Worthless"],1,"Spot ₹108 > strike ₹100, so the call is in-the-money.","Derivatives"],
+  ["Its intrinsic value is:",["₹3","₹5","₹8","₹0"],2,"Intrinsic value of a call = max(spot − strike, 0) = 108 − 100 = ₹8.","Derivatives"],
+  ["The net profit per unit is:",["₹8","₹3","₹5","₹13"],1,"Profit = intrinsic value ₹8 − premium ₹5 = ₹3.","Derivatives"],
+  ["If instead spot were ₹95, the maximum loss would be:",["₹95","₹5 (the premium)","Unlimited","₹100"],1,"An option buyer's maximum loss is the premium paid.","Derivatives"],
+  ["A call option gives the buyer the right to:",["Sell the underlying","Buy the underlying at the strike","Receive a coupon","Short the market"],1,"A call conveys the right to buy at the strike price.","Derivatives"]]}
+]},
+{title:'Mock Test 5',caselets:[
+ {ctx:'Fund A returned 14% with a standard deviation of 10% and beta of 1.0. Fund B returned 16% with a standard deviation of 20% and beta of 2.0. The risk-free rate is 6%.',qs:[
+  ["Fund A's Sharpe ratio is:",["0.8","0.5","1.4","2.0"],0,"(14 − 6) ÷ 10 = 0.8.","Performance"],
+  ["Fund B's Sharpe ratio is:",["0.8","0.5","1.0","1.6"],1,"(16 − 6) ÷ 20 = 0.5.","Performance"],
+  ["On a risk-adjusted (Sharpe) basis, the better fund is:",["Fund A","Fund B","Both equal","Cannot tell"],0,"Fund A's higher Sharpe (0.8 vs 0.5) means better return per unit of total risk.","Performance"],
+  ["Fund A's Treynor ratio is:",["8","5","14","1"],0,"(14 − 6) ÷ 1.0 = 8.","Performance"],
+  ["Standard deviation measures ___ and beta measures ___:",["Systematic; total risk","Total risk; systematic risk","Liquidity; credit risk","Alpha; beta"],1,"Standard deviation = total risk; beta = systematic risk.","Performance"]]},
+ {ctx:'A client is two years from retirement, has a low risk capacity, and currently holds 80% equity.',qs:[
+  ["An appropriate change is to:",["Increase equity exposure","Shift toward debt and lower-risk assets","Move fully into derivatives","Do nothing"],1,"Nearing retirement with low capacity calls for de-risking toward debt.","Asset Allocation"],
+  ["His risk capacity is low mainly because:",["He has a long horizon","He has little time to recover from losses","He dislikes equity","He has no goals"],1,"A short horizon limits the ability to recover from a downturn.","Risk & Return"],
+  ["Bringing the portfolio back to its target weights over time is called:",["Churning","Rebalancing","Front-running","Speculation"],1,"Rebalancing restores the intended allocation.","Asset Allocation"],
+  ["Before changing the portfolio, the adviser must ensure the advice is:",["Commission-maximising","Suitable for the client","The same as for all clients","Undisclosed"],1,"Advice must meet the suitability standard for this client.","Operations"],
+  ["His contingency fund should be held in:",["Long-dated equity","Liquid, low-risk instruments","A 20-year bond","Category III AIF"],1,"Emergency money must stay liquid and safe.","Cash Flow"]]}
+]}
+];
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mockPool(){const p=[];MODULES.forEach(m=>(BANK[m.id]||[]).forEach(q=>p.push({mid:m.id,q})));return p;}
+function buildPaper(idx){
+  const pool=mockPool();const rnd=mulberry32(987654);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const off=(idx*MCQ_PER_MOCK)%pool.length;const paper=[];
+  for(let i=0;i<MCQ_PER_MOCK;i++){const it=pool[(off+i)%pool.length];paper.push({ctx:null,mid:it.mid,q:it.q});}
+  MOCKS[idx].caselets.forEach(cl=>cl.qs.forEach(q=>paper.push({ctx:cl.ctx,mid:'CL',q})));
+  return paper;
+}
+
+let MK=null, mockTimer=null;
+function clearMockTimer(){if(mockTimer){clearInterval(mockTimer);mockTimer=null;}}
+
+function renderMocks(){
+  if(MK&&MK.active){drawMockQ();return;}
+  const v=$('#v-mocks'); v.innerHTML='';
+  v.appendChild(el('h1','page','Full-length mock tests'));
+  v.appendChild(el('p','sub','Five timed papers · 90 questions (incl. 2 caselets) · 180 minutes · +1 correct, −0.25 wrong · 60% to pass. Drawn from all six modules.'));
+  const list=el('div','mlist');
+  MOCKS.forEach((mk,idx)=>{
+    const rec=STATE.mocks[idx]||{};
+    const row=el('button','mrow');
+    const status=rec.best!=null?('Best '+rec.best+'%  ·  '+rec.attempts+(rec.attempts>1?' attempts':' attempt')):'Not attempted';
+    const passed=rec.best!=null&&rec.best>=MOCK_PASS;
+    row.innerHTML=`<span class="mno">0${idx+1}</span>
+      <span class="mname">${mk.title}<small>${status}</small></span>
+      <span class="mmarks" style="color:${rec.best==null?'var(--faint)':(passed?'var(--good)':'var(--danger)')}">${rec.best==null?'90 Q':(passed?'PASS':'RETRY')}</span>
+      <span class="pct">${rec.best!=null?rec.best+'%':'›'}</span>`;
+    row.onclick=()=>mockIntro(idx);
+    list.appendChild(row);
+  });
+  v.appendChild(list);
+  const note=el('div','notes'); note.style.marginTop='20px';
+  note.innerHTML=`<p style="margin:0;font-size:13px;color:var(--muted)">The real X-A paper is 150 marks (90 MCQs + 9 caselets) in 3 hours. These mocks mirror the clock, the negative marking and the caselet format. Treat a wrong guess as costing you — only answer when you can rule out at least two options.</p>`;
+  v.appendChild(note);
+}
+
+function mockIntro(idx){
+  const v=$('#v-mocks'); v.innerHTML='';
+  const back=el('button','backbtn','← All mocks'); back.onclick=()=>renderMocks(); v.appendChild(back);
+  v.appendChild(el('h1','page',MOCKS[idx].title));
+  const c=el('div','notes');
+  c.innerHTML=`<h3 style="margin-top:0">Before you begin</h3>
+   <ul>
+   <li><b>90 questions</b> — 80 across all modules plus 2 caselets (10 questions). <b>180-minute</b> timer.</li>
+   <li><b>+1</b> for each correct answer, <b>−0.25</b> for each wrong answer, <b>0</b> if unattempted.</li>
+   <li>Pass mark is <b>60%</b>. No feedback until you submit — just like the real exam.</li>
+   <li>Use the question palette to move around and <b>mark questions for review</b>. The paper auto-submits when time runs out.</li>
+   </ul>`;
+  v.appendChild(c);
+  const b=el('button','btn primary','Begin mock'); b.style.marginTop='4px';
+  b.onclick=()=>startMock(idx); v.appendChild(b);
+}
+
+function startMock(idx){
+  clearMockTimer();
+  MK={idx,paper:buildPaper(idx),pos:0,answers:{},marked:{},active:true,endTime:Date.now()+MOCK_MIN*60000};
+  mockTimer=setInterval(()=>{
+    const left=MK.endTime-Date.now();
+    const t=$('#mocktimer'); if(t){t.textContent=fmtClock(left); if(left<600000)t.style.color='var(--danger)';}
+    if(left<=0){submitMock(true);}
+  },1000);
+  drawMockQ();
+}
+function fmtClock(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+
+function drawMockQ(){
+  const v=$('#v-mocks'); v.innerHTML='';
+  const {paper,pos}=MK; const item=paper[pos]; const q=item.q; const letters=['A','B','C','D'];
+  // top bar: progress + timer
+  const top=el('div','mocktop');
+  const answered=Object.keys(MK.answers).length;
+  top.innerHTML=`<div><span class="qprog">Question ${pos+1} / ${paper.length}</span> <span style="color:var(--faint);font-size:12px;margin-left:8px">${answered} answered</span></div>
+    <div class="mockclock">⏱ <span id="mocktimer">${fmtClock(MK.endTime-Date.now())}</span></div>`;
+  v.appendChild(top);
+  // palette
+  const pal=el('div','palette');
+  paper.forEach((_,i)=>{
+    const b=el('button','pcell'+(i===pos?' cur':'')+(MK.answers[i]!=null?' ans':'')+(MK.marked[i]?' mark':''),String(i+1));
+    b.onclick=()=>{MK.pos=i;drawMockQ();}; pal.appendChild(b);
+  });
+  v.appendChild(pal);
+  // question card
+  const card=el('div','qcard');
+  if(item.ctx){const ctx=el('div','caselet',item.ctx); card.appendChild(ctx);}
+  card.appendChild(el('div','qtag',(item.mid==='CL'?'Caselet':'')+(item.mid==='CL'?' · ':'')+q[4]));
+  card.appendChild(el('div','qtext',q[0]));
+  const opts=el('div','opts');
+  q[1].forEach((o,oi)=>{
+    const b=el('button','opt'+(MK.answers[pos]===oi?' sel':''));
+    b.innerHTML=`<span class="lt">${letters[oi]}</span><span>${o}</span>`;
+    b.onclick=()=>{MK.answers[pos]=(MK.answers[pos]===oi?undefined:oi); if(MK.answers[pos]===undefined)delete MK.answers[pos]; drawMockQ();};
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  const nav=el('div','qnav');
+  const prevB=el('button','btn ghost','← Prev'); prevB.disabled=pos===0; prevB.onclick=()=>{MK.pos--;drawMockQ();};
+  const markB=el('button','btn ghost',MK.marked[pos]?'Unmark':'Mark for review'); markB.onclick=()=>{MK.marked[pos]=!MK.marked[pos];drawMockQ();};
+  const nextB=el('button','btn','Next →'); nextB.disabled=pos===paper.length-1; nextB.onclick=()=>{MK.pos++;drawMockQ();};
+  nav.appendChild(prevB); nav.appendChild(markB); nav.appendChild(nextB);
+  card.appendChild(nav);
+  v.appendChild(card);
+  const sub=el('button','btn primary','Submit mock'); sub.style.marginTop='16px';
+  sub.onclick=()=>{if(confirm('Submit the mock and see your score?'))submitMock(false);};
+  v.appendChild(sub);
+}
+
+function submitMock(auto){
+  clearMockTimer(); MK.active=false;
+  const {paper,answers,idx}=MK;
+  let correct=0,wrong=0,un=0; const sec={};
+  paper.forEach((item,i)=>{
+    const a=answers[i];
+    const key=item.mid;
+    sec[key]=sec[key]||{c:0,t:0}; sec[key].t++;
+    if(a==null){un++;}
+    else if(a===item.q[2]){correct++; sec[key].c++;}
+    else {wrong++;}
+  });
+  const raw=correct - 0.25*wrong;
+  const pct=Math.max(0,Math.round(100*raw/paper.length));
+  const prev=STATE.mocks[idx]||{attempts:0,best:null};
+  STATE.mocks[idx]={attempts:(prev.attempts||0)+1,best:(prev.best==null?pct:Math.max(prev.best,pct)),last:pct};
+  saveState();
+  // result screen
+  const v=$('#v-mocks'); v.innerHTML='';
+  const pass=pct>=MOCK_PASS;
+  v.appendChild(el('h1','page',MOCKS[idx].title+' — result'));
+  if(auto)v.appendChild(el('p','sub','Time expired — the paper was auto-submitted.'));
+  const res=el('div','qcard result');
+  res.innerHTML=`<div class="rnum ${pass?'pass':'fail'}">${pct}%</div>
+    <p style="color:var(--muted);margin:6px 0 0">Raw score ${raw.toFixed(2)} / ${paper.length}  ·  pass line 60%</p>
+    <div style="display:flex;gap:18px;justify-content:center;margin-top:16px;font-family:var(--mono);font-size:13px">
+      <span class="ok" style="color:var(--good)">✓ ${correct}</span>
+      <span class="no" style="color:var(--danger)">✕ ${wrong} (−${(0.25*wrong).toFixed(2)})</span>
+      <span style="color:var(--faint)">○ ${un}</span></div>
+    <p style="margin:16px 0 0;font-size:14px">${pass?'Above the line. Note your weakest sections below and revise them.':'Below 60% — the negative marking may be biting. Review the misses, then re-attempt.'}</p>`;
+  v.appendChild(res);
+  // section breakdown
+  v.appendChild(el('div','lead','Section breakdown'));
+  const sl=el('div','mlist');
+  const label={m1:'Personal Financial Planning',m2:'Indian Financial Markets',m3:'Investment Products',m4:'Managed Portfolio',m5:'Portfolio Construction',m6:'Regulation & Ethics',CL:'Caselets'};
+  Object.keys(sec).forEach(k=>{
+    const s=sec[k]; const a=Math.round(100*s.c/s.t);
+    const row=el('div','mrow'); row.style.cursor='default';
+    row.innerHTML=`<span class="mname" style="flex:1">${label[k]||k}</span>
+      <span class="bar"><i style="width:${a}%;background:${a>=60?'var(--good)':'var(--danger)'}"></i></span>
+      <span class="pct">${a}%</span>`;
+    sl.appendChild(row);
+  });
+  v.appendChild(sl);
+  const rv=el('button','btn primary','Review all answers'); rv.style.marginTop='18px';
+  rv.onclick=()=>mockReview(); v.appendChild(rv);
+  const bk=el('button','btn ghost','Back to mocks'); bk.style.marginTop='18px'; bk.style.marginLeft='10px';
+  bk.onclick=()=>{MK=null;renderMocks();}; v.appendChild(bk);
+}
+
+function mockReview(){
+  const v=$('#v-mocks'); v.innerHTML='';
+  const back=el('button','backbtn','← Back to result'); back.onclick=()=>submitMockResultAgain(); v.appendChild(back);
+  v.appendChild(el('h1','page','Answer review'));
+  v.appendChild(el('p','sub','Your answer vs the correct answer, with explanations. Focus on the red ones.'));
+  const letters=['A','B','C','D'];
+  MK.paper.forEach((item,i)=>{
+    const q=item.q; const a=MK.answers[i];
+    const card=el('div','qcard'); card.style.marginBottom='12px';
+    if(item.ctx)card.appendChild(el('div','caselet',item.ctx));
+    card.appendChild(el('div','qtag',(i+1)+' · '+(item.mid==='CL'?'Caselet · ':'')+q[4]));
+    card.appendChild(el('div','qtext',q[0]));
+    const opts=el('div','opts');
+    q[1].forEach((o,oi)=>{
+      const b=el('div','opt locked'+(oi===q[2]?' correct':'')+(oi===a&&a!==q[2]?' wrong':''));
+      b.innerHTML=`<span class="lt">${letters[oi]}</span><span>${o}</span>`; opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    const tag=a==null?'<b style="color:var(--faint)">Unattempted.</b> ':(a===q[2]?'<b style="color:var(--good)">Correct.</b> ':'<b style="color:var(--danger)">Wrong.</b> ');
+    const ex=el('div','expl show',tag+q[3]); card.appendChild(ex);
+    v.appendChild(card);
+  });
+}
+function submitMockResultAgain(){ // rebuild result without recomputing save
+  MK.active=false; const idx=MK.idx; const rec=STATE.mocks[idx];
+  // reuse submitMock visual by recomputing (no double-save side effect beyond max)
+  const {paper,answers}=MK; let correct=0,wrong=0,un=0,sec={};
+  paper.forEach((item,i)=>{const a=answers[i];sec[item.mid]=sec[item.mid]||{c:0,t:0};sec[item.mid].t++;if(a==null)un++;else if(a===item.q[2]){correct++;sec[item.mid].c++;}else wrong++;});
+  const raw=correct-0.25*wrong, pct=Math.max(0,Math.round(100*raw/paper.length));
+  const v=$('#v-mocks'); v.innerHTML=''; const pass=pct>=MOCK_PASS;
+  v.appendChild(el('h1','page',MOCKS[idx].title+' — result'));
+  const res=el('div','qcard result');
+  res.innerHTML=`<div class="rnum ${pass?'pass':'fail'}">${pct}%</div><p style="color:var(--muted);margin:6px 0 0">Raw score ${raw.toFixed(2)} / ${paper.length} · pass line 60%</p>`;
+  v.appendChild(res);
+  const rv=el('button','btn primary','Review all answers'); rv.style.marginTop='18px'; rv.onclick=()=>mockReview(); v.appendChild(rv);
+  const bk=el('button','btn ghost','Back to mocks'); bk.style.marginTop='18px';bk.style.marginLeft='10px'; bk.onclick=()=>{MK=null;renderMocks();}; v.appendChild(bk);
+}
+
+function renderResources(){
+  const v=$('#v-resources'); v.innerHTML='';
+  v.appendChild(el('h1','page','Official resources'));
+  v.appendChild(el('p','sub','This studio is a practice & revision layer. The official NISM workbook is the source of truth — figures there override anything here.'));
+  const notes=el('div','notes');
+  notes.innerHTML=`
+  <h3>Must-use</h3>
+  <ul>
+  <li><b>Official NISM X-A workbook</b> — download the latest edition and registration details from <a href="https://www.nism.ac.in/investment-adviser-level-1/" target="_blank" rel="noopener">nism.ac.in/investment-adviser-level-1</a>. The exam follows whichever workbook version is live on exam day.</li>
+  <li><b>Register & book a slot</b> via the NISM certification portal: <a href="https://cert.nism.ac.in/" target="_blank" rel="noopener">cert.nism.ac.in</a>. Fee for X-A is ₹3,000 (+ GST).</li>
+  </ul>
+  <h3>How to use this studio</h3>
+  <ul>
+  <li>Follow the <b>14-Day Plan</b> day by day. Read each module's <b>notes</b> first, then clear its <b>50 questions</b>, then re-do wrong answers until you're above 80%.</li>
+  <li>The <b>readiness gauge</b> is weighted by official module marks — it rewards mastering the heavy modules (1, 3, 6) over the light one (2).</li>
+  <li><b>Negative marking is real:</b> a wrong answer costs 25% of the mark. In the mocks, only answer when you can eliminate at least two options.</li>
+  </ul>
+  <div class="keyfact"><b>Accuracy notes:</b> Modules 1, 2, 3, 5 cover stable concepts. Two areas are deliberately kept conceptual because the figures are in flux — <b>mutual-fund expense-ratio slabs</b> (changed under SEBI MF Regulations 2026) and the <b>SEBI Investment Adviser eligibility rules</b> (net worth replaced by a deposit, and the 150-client corporatisation threshold raised to 300, in the Dec 2024 amendment). The exam follows your workbook edition — confirm these specific numbers there and answer accordingly.</div>`;
+  v.appendChild(notes);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+(async function(){
+  await loadState();
+  buildTabs();
+  go('welcome');
+})();
+</script>
+</body>
+</html>
